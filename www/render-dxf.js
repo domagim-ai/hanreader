@@ -328,6 +328,7 @@
     var W = 1, H = 1, dpr = 1;
     var view = { s: 1, cx: 0, cy: 0 }, fitScale = 1;
     var drawn = null, lastMs = 0, raf = 0, settle = 0, disposed = false;
+    var found = [], hit = null;
 
     function fit() {
       var b = model.box, w = Math.max(b.x1 - b.x0, 1e-9), h = Math.max(b.y1 - b.y0, 1e-9);
@@ -396,6 +397,13 @@
         var y0 = t.va === 3 ? 0 : t.va === 2 ? -lh * (n - 1) / 2 : -lh * (n - 1);
         for (var li = 0; li < n; li++) if (t.lines[li]) g.fillText(t.lines[li], 0, y0 + li * lh);
         g.restore();
+      }
+      if (hit && visible[hit.layer] !== false) {
+        var hs = hit.h * s * 1.15, hx = (hit.x - view.cx) * s + W / 2, hy = H / 2 - (hit.y - view.cy) * s;
+        var longest = Math.max.apply(null, hit.lines.map(function (l) { return l.length; }));
+        var r = Math.max(14, hs * Math.max(1, longest) * 0.6 + 10);
+        g.strokeStyle = '#ffb400'; g.lineWidth = 3;
+        g.beginPath(); g.arc(hx, hy - hs / 2, r, 0, 2 * Math.PI); g.stroke();
       }
       drawn = { s: view.s, cx: view.cx, cy: view.cy };
       lastMs = performance.now() - t0;
@@ -526,6 +534,24 @@
     return {
       zoomable: false,
       zoomBy: function (k) { zoomAt(W / 2, H / 2, k); requestDraw(); },
+      search: function (q) {
+        var low = q.toLowerCase();
+        found = model.texts.filter(function (t) { return t.lines.join('\n').toLowerCase().indexOf(low) >= 0; });
+        hit = null; requestDraw();
+        return found.length;
+      },
+      goto: function (i) {
+        hit = found[i];
+        if (!hit) return '';
+        if (visible[hit.layer] === false) { visible[hit.layer] = true; boxes[model.layers.findIndex(function (l) { return l.name === hit.layer; })].checked = true; }
+        // 글자가 화면에서 20px 남짓으로 보이게 확대하고 가운데로 옮긴다
+        var want = 20 / (hit.h * 1.15);
+        view.s = Math.max(view.s, Math.min(want, fitScale * 20000));
+        view.cx = hit.x; view.cy = hit.y;
+        requestDraw();
+        return hit.layer ? '레이어 ' + hit.layer : '';
+      },
+      clearSearch: function () { found = []; hit = null; requestDraw(); },
       dispose: function () {
         disposed = true;
         ro.disconnect(); mo.disconnect();

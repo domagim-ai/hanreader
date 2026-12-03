@@ -136,7 +136,70 @@
     }
     window.addEventListener('resize', onResize);
 
+    // ----- 찾기 -----
+    var textCache = [];   // 쪽별 [{str, tx, w, h}]
+    var hits = [];        // {page, item, from, len}
+    var hitLayers = [];
+    async function pageItems(n) {
+      if (textCache[n]) return textCache[n];
+      var slot = slots[n - 1];
+      if (!slot.page) slot.page = await pdf.getPage(n);
+      var v1 = slot.page.getViewport({ scale: 1 });
+      var tc = await slot.page.getTextContent();
+      var items = tc.items.filter(function (it) { return it.str; }).map(function (it) {
+        var t = pdfjsLib.Util.transform(v1.transform, it.transform);
+        var fh = Math.hypot(t[2], t[3]) || 10;
+        return { str: it.str, x: t[4] / v1.width, y: (t[5] - fh) / v1.height, w: (it.width || 0) / v1.width, h: fh * 1.2 / v1.height };
+      });
+      textCache[n] = items;
+      return items;
+    }
+    function clearHits() {
+      hitLayers.forEach(function (l) { l.remove(); });
+      hitLayers = [];
+    }
+    function paint(hit, current) {
+      var it = textCache[hit.page][hit.item];
+      var len = it.str.length || 1;
+      var box = document.createElement('div');
+      box.className = 'pdf-hit' + (current ? ' cur' : '');
+      box.style.left = ((it.x + it.w * hit.from / len) * 100) + '%';
+      box.style.top = (it.y * 100) + '%';
+      box.style.width = Math.max(0.4, it.w * hit.len / len * 100) + '%';
+      box.style.height = (it.h * 100) + '%';
+      slots[hit.page - 1].el.appendChild(box);
+      hitLayers.push(box);
+      return box;
+    }
+
     return {
+      search: async function (q) {
+        clearHits();
+        hits = [];
+        var low = q.toLowerCase();
+        for (var n = 1; n <= pdf.numPages && hits.length < 2000; n++) {
+          if (disposed) return 0;
+          var items = await pageItems(n);
+          for (var i = 0; i < items.length; i++) {
+            var str = items[i].str.toLowerCase(), at = str.indexOf(low);
+            while (at >= 0) { hits.push({ page: n, item: i, from: at, len: q.length }); at = str.indexOf(low, at + low.length); }
+          }
+        }
+        hits.forEach(function (h) { paint(h, false); });
+        return hits.length;
+      },
+      goto: async function (i) {
+        var h = hits[i];
+        if (!h) return '';
+        hitLayers.forEach(function (l) { l.classList.remove('cur'); });
+        var box = hitLayers[i];
+        if (box) {
+          box.classList.add('cur');
+          box.scrollIntoView({ block: 'center', inline: 'center' });
+        }
+        return h.page + '쪽';
+      },
+      clearSearch: function () { clearHits(); hits = []; },
       zoomable: true,
       pageCount: pdf.numPages,
       setZoom: function (z) { zoom = z; redraw(); },

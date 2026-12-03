@@ -84,6 +84,7 @@
 
   function showSheet(wrap, ws, state) {
     if (state.observer) { state.observer.disconnect(); state.observer = null; }
+    state.renderAll = null;
     wrap.innerHTML = '';
     wrap.scrollTop = 0; wrap.scrollLeft = 0;
     var p = prepare(ws || {});
@@ -118,6 +119,7 @@
       }
     }
     more();
+    state.renderAll = function () { while (next < p.rows.length) more(); };
     wrap.appendChild(sentinel);
     if (next < p.rows.length) {
       state.observer = new IntersectionObserver(function (entries) {
@@ -160,6 +162,7 @@
 
     return {
       zoomable: false,
+      prepareSearch: function () { if (state.renderAll) state.renderAll(); },
       dispose: function () { if (state.observer) state.observer.disconnect(); }
     };
   }

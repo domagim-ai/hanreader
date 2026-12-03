@@ -2,7 +2,7 @@
   "name": "hanreader",
   "version": "0.1.0",
   "private": true,
-  "description": "안드로이드용 무료 오픈소스 문서 뷰어 (TXT·PDF·HWPX·HWP·엑셀·PPTX·DXF)",
+  "description": "안드로이드용 무료 오픈소스 문서 뷰어 (TXT·PDF·HWPX·HWP·DOCX·엑셀·PPTX·DXF)",
   "license": "MIT",
   "scripts": {
     "libs": "node scripts/copy-libs.mjs",

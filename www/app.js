@@ -91,6 +91,57 @@
     viewerEl.appendChild(box);
   }
 
+  // ----- 문서 안 찾기 -----
+  var finder = new HanSearch.Finder(viewerEl);
+  var findBar = $('findbar'), findInput = $('find-input'), findCount = $('find-count');
+  var findTimer = null, findSeq = 0;
+  function showCount(extra) {
+    if (!findInput.value) { findCount.textContent = ''; return; }
+    findCount.textContent = finder.count ? (finder.index + 1) + '/' + finder.count + (finder.count >= 2000 ? '+' : '') + (extra ? ' · ' + extra : '') : '없음';
+  }
+  async function doFind() {
+    var seq = ++findSeq, q = findInput.value.trim();
+    if (!state.current) { findCount.textContent = '문서를 먼저 여세요'; return; }
+    if (q) findCount.textContent = '찾는 중…';
+    await finder.run(q);
+    if (seq !== findSeq) return;
+    var extra = finder.count ? await finder.go(+1) : '';
+    showCount(extra);
+  }
+  async function stepFind(d) {
+    if (finder.query !== findInput.value.trim()) { await doFind(); return; }
+    showCount(await finder.go(d));
+  }
+  function openFind() {
+    findBar.hidden = false;
+    document.body.classList.add('finding');
+    findInput.focus();
+    findInput.select();
+  }
+  function closeFind() {
+    if (!findBar || findBar.hidden) return;
+    findBar.hidden = true;
+    document.body.classList.remove('finding');
+    clearTimeout(findTimer);
+    findSeq++;
+    finder.reset(state.current);
+    findCount.textContent = '';
+    findInput.blur();
+  }
+  $('btn-find').addEventListener('click', function () { if (findBar.hidden) openFind(); else closeFind(); });
+  $('find-close').addEventListener('click', closeFind);
+  // 엑셀에서 시트를 바꾸면 그 시트에서 다시 찾는다
+  viewerEl.addEventListener('click', function (e) {
+    if (!findBar.hidden && findInput.value.trim() && e.target.closest && e.target.closest('.sheet-tabs button')) setTimeout(doFind, 0);
+  });
+  $('find-prev').addEventListener('click', function () { stepFind(-1); });
+  $('find-next').addEventListener('click', function () { stepFind(+1); });
+  findInput.addEventListener('input', function () { clearTimeout(findTimer); findTimer = setTimeout(doFind, 350); });
+  findInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(findTimer); stepFind(e.shiftKey ? -1 : +1); }
+    else if (e.key === 'Escape') closeFind();
+  });
+
   // ----- 문서 열기 -----
   async function openBytes(bytes, name) {
     var id = ++state.loadId;
@@ -99,6 +150,7 @@
       status: function (t) { if (id === state.loadId && t) setLoading(true, t); }
     };
 
+    closeFind();
     if (state.current && state.current.dispose) { try { state.current.dispose(); } catch (e) {} }
     state.current = null;
     state.zoomIndex = 0;
@@ -122,6 +174,7 @@
       else if (fmt.kind === 'xlsx') handle = await HanXlsx.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'dxf') handle = await HanDxf.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'pptx') handle = await HanPptx.render(viewerEl, fmt.zip, ctx);
+      else if (fmt.kind === 'docx') handle = await HanDocx.render(viewerEl, fmt.zip, ctx);
       else if (fmt.kind === 'txt' && /\.csv$/i.test(name || '') && !HanTxt.looksBinary(bytes)) {
         fmt = { kind: 'xlsx' };
         handle = await HanXlsx.renderCsv(viewerEl, HanTxt.decodeText(bytes), ctx);
@@ -131,6 +184,7 @@
 
       if (ctx.cancelled() || !handle) { if (handle && handle.dispose) handle.dispose(); return; }
       state.current = handle;
+      finder.reset(handle);
       document.body.dataset.kind = fmt.kind;
       setLoading(false);
     } catch (e) {
@@ -204,6 +258,7 @@
     cap.Plugins.App.addListener('backButton', function () {
       var open = document.querySelector('dialog[open]');
       if (open) { open.close(); return; }
+      if (!findBar.hidden) { closeFind(); return; }
       cap.Plugins.App.exitApp();
     });
     cap.Plugins.App.addListener('appUrlOpen', function (ev) { openNativeUrl(ev && ev.url); });

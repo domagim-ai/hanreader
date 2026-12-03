@@ -9,19 +9,27 @@
 </head>
 <body>
   <header id="toolbar">
-    <button id="btn-open" type="button">파일 열기</button>
+    <button id="btn-open" type="button">열기</button>
     <div id="filename" title="">문서를 열어 주세요</div>
     <button id="btn-smaller" class="size-btn" type="button" aria-label="글자 작게"><span class="ga small">가</span><span class="sign">−</span></button>
     <button id="btn-bigger" class="size-btn" type="button" aria-label="글자 크게"><span class="ga big">가</span><span class="sign">+</span></button>
-    <button id="btn-rotate" type="button" aria-label="화면 가로·세로 돌리기">⟳</button>
-    <button id="btn-dark" type="button" aria-label="다크 모드">◐</button>
-    <button id="btn-info" type="button" aria-label="정보">ⓘ</button>
+    <button id="btn-find" class="icon" type="button" aria-label="문서 안에서 찾기">🔍</button>
+    <button id="btn-rotate" class="icon" type="button" aria-label="화면 가로·세로 돌리기">⟳</button>
+    <button id="btn-dark" class="icon" type="button" aria-label="다크 모드">◐</button>
+    <button id="btn-info" class="icon" type="button" aria-label="정보">ⓘ</button>
   </header>
+  <div id="findbar" hidden>
+    <input id="find-input" type="search" placeholder="문서에서 찾을 낱말" enterkeyhint="search" autocomplete="off">
+    <span id="find-count"></span>
+    <button id="find-prev" type="button" aria-label="이전">▲</button>
+    <button id="find-next" type="button" aria-label="다음">▼</button>
+    <button id="find-close" type="button" aria-label="찾기 닫기">✕</button>
+  </div>
 
   <main id="viewer">
     <section id="welcome">
       <h1>한리더</h1>
-      <p>TXT · PDF · HWPX · HWP · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
+      <p>TXT · PDF · HWPX · HWP · 워드 · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
       <p class="muted">문서는 이 기기 안에서만 처리되며 어디로도 전송되지 않습니다.</p>
       <button id="btn-open2" type="button">파일 열기</button>
     </section>
@@ -37,7 +45,7 @@
     </div>
   </div>
   <input id="file-input" type="file" hidden
-         accept=".txt,.pdf,.hwp,.hwpx,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
+         accept=".txt,.pdf,.hwp,.hwpx,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
 
   <dialog id="info">
     <h2>한리더 <span id="app-version"></span></h2>
@@ -65,6 +73,8 @@
   <script src="render-xlsx.js"></script>
   <script src="render-dxf.js"></script>
   <script src="render-pptx.js"></script>
+  <script src="render-docx.js"></script>
+  <script src="search.js"></script>
   <script src="render-txt.js"></script>
   <script src="render-hwpx.js"></script>
   <script src="render-hwp.js"></script>

@@ -242,3 +242,54 @@ html.dark .doc-xlsx .sheet-tabs button.on { color: #10233f; }
 .doc-pptx table.tbl { border-collapse: collapse; table-layout: fixed; width: 100%; }
 .doc-pptx table.tbl td { border: 1px solid #c8c8c8; vertical-align: top; position: relative; }
 .doc-pptx table.tbl td .tx { position: static; }
+
+/* 아이콘 단추는 조금 좁게(툴바에 단추가 많아 파일 이름 자리를 남긴다) */
+#toolbar button.icon { min-width: 34px; padding: 0 6px; }
+
+/* 찾기 막대: 툴바 바로 아래 */
+#findbar {
+  position: fixed; left: 0; right: 0; z-index: 11;
+  top: calc(var(--bar-h) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: var(--bar); border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+#findbar[hidden] { display: none; }
+#find-input {
+  flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--accent); border-radius: 8px;
+  background: var(--paper); color: var(--fg); font-size: 16px; font-family: inherit;
+}
+#find-count { flex: none; min-width: 3.2em; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; }
+#findbar button {
+  flex: none; height: 36px; min-width: 38px; border: 1px solid var(--line); border-radius: 8px;
+  background: transparent; color: var(--fg); font-size: 15px;
+}
+body.finding #viewer { padding-top: calc(var(--bar-h) + 49px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+body.finding .doc-xlsx, body.finding .doc-dxf { top: calc(var(--bar-h) + 49px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+mark.hit { background: #ffe066; color: #000; border-radius: 2px; padding: 0; }
+mark.hit.cur { background: #ff9632; outline: 2px solid #ff6a00; }
+.doc-pdf .pdf-hit { position: absolute; background: rgba(255, 214, 0, .4); pointer-events: none; border-radius: 2px; }
+.doc-pdf .pdf-hit.cur { background: rgba(255, 120, 0, .55); outline: 2px solid #ff6a00; }
+
+/* 워드(DOCX): HWPX처럼 글을 화면 폭에 맞춰 흘려 넣는다 */
+.doc-docx {
+  padding: 16px; background: var(--paper); min-height: 100vh;
+  font-size: var(--font-size); line-height: 1.7; overflow-wrap: anywhere;
+}
+.doc-docx p { margin: 0 0 .4em; white-space: pre-wrap; }
+.doc-docx p.empty { min-height: 1em; }
+.doc-docx h1, .doc-docx h2, .doc-docx h3, .doc-docx h4, .doc-docx h5, .doc-docx h6 { margin: .8em 0 .4em; line-height: 1.4; white-space: pre-wrap; }
+.doc-docx h1 { font-size: 1.6em; } .doc-docx h2 { font-size: 1.35em; } .doc-docx h3 { font-size: 1.18em; }
+.doc-docx h4, .doc-docx h5, .doc-docx h6 { font-size: 1.05em; }
+.doc-docx .bu { display: inline-block; min-width: 1.4em; margin-right: .2em; text-indent: 0; }
+.doc-docx .tbl-wrap { overflow-x: auto; margin: .6em 0; }
+.doc-docx table { border-collapse: collapse; min-width: 100%; }
+.doc-docx td { border: 1px solid var(--line); padding: 4px 6px; vertical-align: top; font-size: .92em; }
+.doc-docx td p { margin: 0; }
+.doc-docx img { max-width: 100%; height: auto; display: inline-block; vertical-align: middle; }
+.doc-docx .txbx { border: 1px dashed var(--line); padding: 6px 8px; margin: .4em 0; }
+.doc-docx .page-mark { display: block; border-top: 1px dashed var(--line); margin: 1em 0; }
+.doc-docx .math { font-family: "Cambria Math", serif; font-style: italic; }
+.doc-docx .img-missing { color: var(--muted); }
+html.dark .doc-docx .shaded, html.dark .doc-docx .shaded * { color: #111 !important; }
+html.dark .doc-docx span.colored { filter: brightness(1.6); }
+.doc-docx td { word-break: keep-all; }
