@@ -70,8 +70,10 @@ jobs:
         run: |
           chmod +x gradlew
           if [ "$BUILD_KIND" = "release" ]; then
-            ./gradlew assembleRelease --no-daemon
+            # APK는 직접 설치용, AAB는 플레이 스토어 등록용(같은 키 = 업로드 키로 서명)
+            ./gradlew assembleRelease bundleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk "../hanreader-$VERSION_NAME.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "../hanreader-$VERSION_NAME.aab"
           else
             ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk "../hanreader-$VERSION_NAME.apk"
@@ -90,6 +92,13 @@ jobs:
         with:
           name: hanreader-apk
           path: hanreader-*.apk
+
+      # 스토어 등록용 AAB는 Releases(일반 사용자용)에 올리지 않고 Actions 결과물로만 둔다.
+      - uses: actions/upload-artifact@v4
+        if: env.BUILD_KIND == 'release'
+        with:
+          name: hanreader-aab
+          path: hanreader-*.aab
 
       - name: Releases에 올리기
         env:
