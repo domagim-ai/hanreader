@@ -8,7 +8,9 @@
   --bar: #ffffff;
   --font-size: 17px;
   --bar-h: 48px;
+  --ad-h: 50px;   /* 아래 광고 한 줄(표준 배너 320×50dp, 약 0.8cm). 광고가 없으면 0 */
 }
+body.no-ad { --ad-h: 0px; }
 html.dark {
   --bg: #121212;
   --paper: #1c1c1c;
@@ -62,7 +64,7 @@ html.dark #btn-open, html.dark #btn-open2, html.dark #btn-pick { color: #10233f 
 
 #viewer {
   padding-top: calc(var(--bar-h) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
-  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--ad-h));
   min-height: 100%;
 }
 /* 화면 아래 시스템 내비게이션 바 자리: 본문이 버튼 밑으로 비치지 않게 막는다 */
@@ -103,7 +105,7 @@ dialog button.wide { display: block; width: 100%; height: 46px; margin: 0 0 8px;
 .muted { color: var(--muted); font-size: 14px; }
 
 #status {
-  position: fixed; left: 50%; bottom: calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--ad-h)); transform: translateX(-50%);
   max-width: 90vw; padding: 10px 16px; border-radius: 10px;
   background: rgba(20,20,20,.9); color: #fff; font-size: 17px; font-weight: 600; z-index: 20;
   border: 1px solid rgba(255,255,255,.25);
@@ -169,7 +171,7 @@ dialog form { text-align: right; margin-top: 12px; }
 .doc-xlsx {
   position: fixed; left: 0; right: 0;
   top: calc(var(--bar-h) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
-  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--ad-h));
   display: flex; flex-direction: column; background: var(--paper);
 }
 .doc-xlsx .sheet-wrap { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
@@ -224,7 +226,7 @@ html.dark .doc-xlsx .sheet-tabs button.on { color: #10233f; }
 .doc-dxf {
   position: fixed; left: 0; right: 0; overflow: hidden;
   top: calc(var(--bar-h) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
-  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--ad-h));
   background: var(--paper);
 }
 .doc-dxf canvas { display: block; width: 100%; height: 100%; touch-action: none; transform-origin: 0 0; }
@@ -318,3 +320,26 @@ mark.hit.cur { background: #ff9632; outline: 2px solid #ff6a00; }
 html.dark .doc-docx .shaded, html.dark .doc-docx .shaded * { color: #111 !important; }
 html.dark .doc-docx span.colored { filter: brightness(1.6); }
 .doc-docx td { word-break: keep-all; }
+
+/* 아래 광고 한 줄: 높이 50px 고정, 화면을 가리지 않고 본문은 그 위에서 끝난다 */
+#adbar {
+  position: fixed; left: 0; right: 0; z-index: 10;
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); height: var(--ad-h);
+  display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  background: var(--bar); border-top: 1px solid var(--line);
+  color: var(--fg); text-decoration: none; overflow: hidden;
+}
+body.no-ad #adbar { display: none; }
+#adbar .ad-tag {
+  flex: none; font-size: 10px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px;
+}
+#adbar .ad-text { flex: 1; min-width: 0; line-height: 1.25; }
+#adbar .ad-title, #adbar .ad-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#adbar .ad-title { font-size: 14px; font-weight: 700; }
+#adbar .ad-sub { font-size: 12px; color: var(--muted); }
+#adbar .ad-go {
+  flex: none; font-size: 13px; font-weight: 700; color: #fff; background: var(--accent);
+  border-radius: 6px; padding: 6px 10px;
+}
+html.dark #adbar .ad-go { color: #10233f; }
