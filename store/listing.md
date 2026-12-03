@@ -1,0 +1,149 @@
+# 플레이 스토어 등록 글
+
+플레이 콘솔의 "기본 스토어 등록정보"에 그대로 붙여 넣는 글. 글자 수 제한: 앱 이름 30자, 간단한 설명 80자, 자세한 설명 4,000자.
+원칙: 사실만 쓴다. "광고 없는"은 쓰지 않는다(30일 뒤 광고 한 줄이 나오므로). "최고·완벽·100%" 같은 말, 다른 회사 앱 이름은 쓰지 않는다.
+
+---
+
+## 한국어 (기본)
+
+**앱 이름**
+
+```
+한리더 - 한글 HWP·PDF 문서 뷰어
+```
+
+**간단한 설명**
+
+```
+카톡으로 받은 HWP·PDF·엑셀·워드 문서를 바로 여는 뷰어. 화면 가리는 광고 없음.
+```
+
+**자세한 설명**
+
+```
+카카오톡으로 받은 문서, 눌러도 안 열리거나 광고 창부터 닫아야 했나요?
+한리더는 받은 문서를 누르면 바로 엽니다.
+
+✔ 화면을 가리는 광고가 없습니다
+팝업, 전면 광고, 동영상 광고를 넣지 않습니다. 맨 아래 작은 광고 한 줄뿐이고, 처음 30일은 그것도 없습니다. 친구에게 한리더를 3번 알려 주시면 광고 없이 30일을 더 쓰실 수 있습니다.
+
+✔ 문서는 휴대폰 밖으로 나가지 않습니다
+모든 문서는 휴대폰 안에서만 열립니다. 회원 가입도 없고, 어떤 정보도 모으거나 보내지 않습니다. 인터넷이 없어도 열립니다.
+
+✔ 여는 문서
+• 한글 HWP · HWPX
+• PDF
+• 엑셀 XLSX · XLS · CSV (시트 탭, 병합 셀)
+• 워드 DOCX
+• 파워포인트 PPTX
+• 텍스트 TXT (한글 깨짐 자동 처리)
+• DXF 도면 (확대·이동, 레이어 켜고 끄기)
+확장자가 없는 파일도 내용을 보고 형식을 알아냅니다.
+
+✔ 편한 기능
+• 카카오톡·내 파일·메일에서 문서를 누르면 '연결 프로그램'에 나타납니다
+• 최근 문서 목록에서 다시 열기 (카톡 대화방을 다시 찾지 않아도 됩니다)
+• 보고 있는 문서를 그대로 다시 보내기
+• 문서 안에서 낱말 찾기
+• 글자 크게·작게, 두 손가락 확대
+• 가로 화면 고정, 다크 모드
+
+✔ 누구나 볼 수 있는 코드
+한리더는 오픈소스(MIT)입니다. 코드는 GitHub에 공개되어 있습니다.
+https://github.com/domagim-ai/hanreader
+
+※ 보기 전용 앱입니다. 문서를 고치지는 못합니다.
+※ 복잡한 표나 서식이 있는 HWP는 원본과 다르게 보일 수 있습니다. 잘 안 열리는 문서가 있으면 알려 주세요. 고쳐 나가겠습니다.
+※ 암호가 걸린 문서, 옛 DOC·PPT, DWG 도면은 열지 못합니다.
+
+본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
+```
+
+---
+
+## English
+
+**App name**
+
+```
+HanReader - HWP & PDF Viewer
+```
+
+**Short description**
+
+```
+Open HWP, PDF, Excel and Word files from KakaoTalk. No full-screen ads.
+```
+
+**Full description**
+
+```
+Got a Korean HWP document on KakaoTalk and can't open it? HanReader opens it with one tap.
+
+✔ No ads covering your screen
+No pop-ups, no full-screen ads, no video ads. Just one small line at the bottom, and none at all for the first 30 days. Tell three friends about HanReader and get another 30 days ad-free.
+
+✔ Your documents never leave your phone
+Everything opens on your device. No sign-up, no tracking, nothing is collected or sent. Works offline.
+
+✔ Supported files
+• Hangul HWP · HWPX (Korean word processor)
+• PDF
+• Excel XLSX · XLS · CSV
+• Word DOCX
+• PowerPoint PPTX
+• Text TXT (Korean encodings detected automatically)
+• DXF drawings (zoom, pan, layer on/off)
+Files without an extension are recognized by their content.
+
+✔ Handy features
+• Appears in "Open with" from KakaoTalk, Files and email
+• Recent documents list, so you can reopen files without digging through chats
+• Send the document you're viewing to someone else
+• Find words in a document
+• Text size, pinch zoom, landscape lock, dark mode
+
+✔ Open source
+HanReader is open source (MIT): https://github.com/domagim-ai/hanreader
+
+Note: view only, no editing. Complex HWP tables and layouts may look different from the original. Password-protected files, legacy DOC/PPT and DWG drawings are not supported.
+
+The app interface is in Korean for now. More languages are planned.
+```
+
+---
+
+## 콘솔 질문에 넣을 답
+
+| 항목 | 답 | 이유 |
+| --- | --- | --- |
+| 앱 또는 게임 | 앱 | |
+| 무료 또는 유료 | 무료 | 광고 지우기는 나중에 앱 안 결제로 따로 붙인다 |
+| 카테고리 | 생산성 | |
+| 광고 포함 여부 | **예** | 자체 광고 한 줄이라도 광고로 본다. 표시해도 손해 없음 |
+| 개인정보처리방침 주소 | https://github.com/domagim-ai/hanreader/blob/main/PRIVACY.md | |
+| 웹사이트 | https://github.com/domagim-ai/hanreader | |
+| 이메일 | (대표님이 정할 문의용 이메일) | 스토어에 공개된다 |
+| 앱 액세스 권한 | 모든 기능을 제한 없이 사용 가능 | 로그인 없음 |
+| 콘텐츠 등급 설문 | 폭력·성·도박 등 모두 "아니요", 사용자끼리 소통·위치 공유 "아니요" | 결과는 전체이용가(3세 이상)로 나올 것 |
+| 타겟층 | 18세 이상 | 13세 미만을 넣으면 가족 정책 심사가 추가된다 |
+| 뉴스 앱 / 정부 앱 / 금융 앱 / 건강 앱 | 아니요 | |
+
+### 데이터 보안 설문
+
+| 질문 | 답 |
+| --- | --- |
+| 필수 사용자 데이터 유형을 수집하거나 공유하나요? | **아니요** |
+
+"아니요"로 답하면 나머지 질문은 건너뜁니다. 근거: 서버로 보내는 기능이 없고, 휴대폰 안에만 두는 정보는 구글 기준에서 "수집"이 아니다. 공유 창으로 사용자가 직접 보내는 것도 구글 기준에서 "공유"가 아니다(사용자가 시작한 전송).
+
+나중에 AdMob(광고 ID 사용)이나 앱 안 결제를 붙이면 이 설문과 PRIVACY.md를 **그 판을 내기 전에** 고쳐야 한다.
+
+## 그림 자료
+
+| 항목 | 크기 | 상태 |
+| --- | --- | --- |
+| 앱 아이콘 | 512×512 PNG | `resources/store/icon-512.png` 준비됨 |
+| 그래픽 이미지(맨 위 배너) | 1024×500 PNG·JPG | 만들 것 |
+| 휴대폰 화면 캡처 | 2~8장, 짧은 쪽 320px 이상 | 만들 것 |
