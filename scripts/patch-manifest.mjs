@@ -28,13 +28,15 @@ const mimeTypes = [
   'application/dxf',
   'application/x-dxf',
   'application/x-autocad',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-powerpoint',
   'text/comma-separated-values',
   'application/octet-stream'
 ];
 
 // 형식을 모르는 채(*/*)로 넘기는 파일 관리자를 위해 확장자로도 받는다.
 // 안드로이드의 pathPattern은 '.'이 여러 개인 경로를 한 번에 못 맞춰 단계별로 적는다.
-const exts = ['hwp', 'hwpx', 'HWP', 'HWPX', 'xls', 'xlsx', 'xlsm', 'XLS', 'XLSX', 'csv', 'CSV', 'dxf', 'DXF'];
+const exts = ['hwp', 'hwpx', 'HWP', 'HWPX', 'xls', 'xlsx', 'xlsm', 'XLS', 'XLSX', 'csv', 'CSV', 'dxf', 'DXF', 'pptx', 'PPTX'];
 const dots = ['.*\\\\.', '.*\\\\..*\\\\.', '.*\\\\..*\\\\..*\\\\.', '.*\\\\..*\\\\..*\\\\..*\\\\.'];
 const pathPatterns = exts.flatMap((e) => dots.map((d) => d + e));
 

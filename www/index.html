@@ -13,6 +13,7 @@
     <div id="filename" title="">문서를 열어 주세요</div>
     <button id="btn-smaller" class="size-btn" type="button" aria-label="글자 작게"><span class="ga small">가</span><span class="sign">−</span></button>
     <button id="btn-bigger" class="size-btn" type="button" aria-label="글자 크게"><span class="ga big">가</span><span class="sign">+</span></button>
+    <button id="btn-rotate" type="button" aria-label="화면 가로·세로 돌리기">⟳</button>
     <button id="btn-dark" type="button" aria-label="다크 모드">◐</button>
     <button id="btn-info" type="button" aria-label="정보">ⓘ</button>
   </header>
@@ -20,7 +21,7 @@
   <main id="viewer">
     <section id="welcome">
       <h1>한리더</h1>
-      <p>TXT · PDF · HWPX · HWP · 엑셀 문서와 DXF 도면을 엽니다.</p>
+      <p>TXT · PDF · HWPX · HWP · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
       <p class="muted">문서는 이 기기 안에서만 처리되며 어디로도 전송되지 않습니다.</p>
       <button id="btn-open2" type="button">파일 열기</button>
     </section>
@@ -36,7 +37,7 @@
     </div>
   </div>
   <input id="file-input" type="file" hidden
-         accept=".txt,.pdf,.hwp,.hwpx,.dxf,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
+         accept=".txt,.pdf,.hwp,.hwpx,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
 
   <dialog id="info">
     <h2>한리더 <span id="app-version"></span></h2>
@@ -63,6 +64,7 @@
   <script src="libs/dxf-parser.js"></script>
   <script src="render-xlsx.js"></script>
   <script src="render-dxf.js"></script>
+  <script src="render-pptx.js"></script>
   <script src="render-txt.js"></script>
   <script src="render-hwpx.js"></script>
   <script src="render-hwp.js"></script>

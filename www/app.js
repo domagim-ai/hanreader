@@ -121,6 +121,7 @@
       else if (fmt.kind === 'hwp') handle = HanHwp.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'xlsx') handle = await HanXlsx.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'dxf') handle = await HanDxf.render(viewerEl, bytes, ctx);
+      else if (fmt.kind === 'pptx') handle = await HanPptx.render(viewerEl, fmt.zip, ctx);
       else if (fmt.kind === 'txt' && /\.csv$/i.test(name || '') && !HanTxt.looksBinary(bytes)) {
         fmt = { kind: 'xlsx' };
         handle = await HanXlsx.renderCsv(viewerEl, HanTxt.decodeText(bytes), ctx);
@@ -230,6 +231,21 @@
     applyDark(!document.documentElement.classList.contains('dark'));
   });
   $('btn-info').addEventListener('click', function () { $('info').showModal(); });
+
+  // 화면 돌리기: 누를 때마다 가로 ↔ 세로로 고정한다(앱을 다시 켜면 휴대폰 설정을 따른다).
+  $('btn-rotate').addEventListener('click', async function () {
+    var so = isNative && cap.Plugins && cap.Plugins.ScreenOrientation;
+    var landscape = window.innerWidth > window.innerHeight;
+    var want = landscape ? 'portrait' : 'landscape';
+    try {
+      if (so) await so.lock({ orientation: want });
+      else if (screen.orientation && screen.orientation.lock) await screen.orientation.lock(want);
+      else throw new Error('no api');
+      toast(want === 'landscape' ? '가로 화면' : '세로 화면');
+    } catch (e) {
+      toast('이 기기에서는 화면을 돌릴 수 없습니다');
+    }
+  });
 
   // 개발용: 같은 서버의 문서를 주소로 열어 본다(예: ?src=/samples/a.hwpx). 앱에서는 쓰이지 않는다.
   if (!isNative) {

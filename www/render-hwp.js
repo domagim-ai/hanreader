@@ -97,7 +97,8 @@
       var pages = scaleBox.querySelectorAll('[data-page-number]');
       for (var i = 0; i < pages.length; i++) {
         if (pages[i].classList.contains('hwpjs-observer')) continue;
-        w = Math.max(w, pages[i].offsetWidth);
+        // 표가 쪽 밖으로 삐져나간 경우까지 화면에 들어오게 내용 폭(scrollWidth)도 본다.
+        w = Math.max(w, pages[i].offsetWidth, pages[i].scrollWidth);
       }
       return w;
     }
