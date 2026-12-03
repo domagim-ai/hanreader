@@ -1,7 +1,8 @@
 // `npx cap add android`가 만든 안드로이드 프로젝트를 한리더에 맞게 고친다.
 //  1) AndroidManifest.xml: 다른 앱(카카오톡·내 파일·메일)의 '연결 프로그램' 목록에 뜨도록 인텐트 필터 추가
 //  2) app/build.gradle: 버전 이름·번호를 package.json과 빌드 번호(VERSION_CODE)에서 가져옴
-import { readFileSync, writeFileSync } from 'node:fs';
+//  3) 앱 아이콘·첫 화면 그림: resources/android/res를 덮어씀(만들기: py -3 scripts/make-icons.py)
+import { readFileSync, writeFileSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -108,4 +109,11 @@ if (process.env.KEYSTORE_FILE) {
     writeFileSync(gradlePath, g);
   }
   console.log('build.gradle: 릴리스 서명 설정');
+}
+
+// 3) 아이콘·스플래시
+const iconRes = join(root, 'resources', 'android', 'res');
+if (existsSync(iconRes)) {
+  cpSync(iconRes, join(root, 'android', 'app', 'src', 'main', 'res'), { recursive: true, force: true });
+  console.log('res: 한리더 아이콘·첫 화면 그림 적용');
 }

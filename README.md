@@ -85,3 +85,7 @@ scripts/
 ## 라이선스
 
 [MIT](LICENSE)
+
+## 아이콘
+
+`resources/icon-source.png`(파란 바탕 #1F5FBF 위 흰 붓글씨 옛 글자 'ᄒᆞᆫ')에서 `py -3 scripts/make-icons.py`로 안드로이드 아이콘(적응형 포함)·첫 화면 그림·스토어 아이콘(`resources/store/icon-512.png`)을 만들고, 빌드 때 `npm run android:patch`가 덮어씁니다.
