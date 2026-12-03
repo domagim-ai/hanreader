@@ -17,6 +17,11 @@
   // 한리더 알려주기에 넣을 주소. 플레이 스토어에 올리면 스토어 주소로 바꾼다.
   var SHARE_URL = 'https://github.com/domagim-ai/hanreader/releases/latest';
   var SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 광고 창 없이 바로 여는 무료 앱 "한리더"예요.';
+  // 플레이 스토어에 올린 뒤 true로 바꾼다: 평가 단추가 나타나고 알려 주기 주소가 스토어 주소로 바뀐다.
+  var STORE_LIVE = false;
+  var STORE_URL = 'https://play.google.com/store/apps/details?id=kr.co.ddanggae.hanreader';
+  if (STORE_LIVE) SHARE_URL = STORE_URL;
+  var ASK_AFTER_OPENS = 10; // 문서를 이만큼 연 사람에게 알려 주기·평가 부탁 카드를 한 번 보여 준다
 
   function clampIndex(i, arr, fallback) {
     return (Number.isInteger(i) && i >= 0 && i < arr.length) ? i : fallback;
@@ -203,6 +208,7 @@
       document.body.classList.add('has-doc');
       setLoading(false);
       if (keep && !opts.fromRecent) HanRecent.add(keep, name, fmt.kind).then(refreshRecent);
+      localStorage.setItem('openCount', String((parseInt(localStorage.getItem('openCount'), 10) || 0) + 1));
     } catch (e) {
       if (ctx.cancelled()) return;
       console.error(e);
@@ -301,6 +307,7 @@
     setLoading(false); setStatus(null);
     window.scrollTo(0, 0);
     refreshRecent();
+    maybeAsk();
   }
 
   var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', pptx: 'PPT', docx: '워드', txt: 'TXT' };
@@ -406,20 +413,45 @@
   }
 
   // 한리더를 친구에게 알려 준다(앱 주소와 소개 한 줄).
+  // 공유 창에서 받는 곳을 고르면(닫으면 안 셈) 1회로 세고, 3회마다 광고 없는 기간이 한 달 는다(ads.js).
   async function tellFriends() {
     closeDialogs();
     try {
       if (isNative && cap.Plugins.Share) {
         await cap.Plugins.Share.share({ title: '한리더', text: SHARE_TEXT, url: SHARE_URL, dialogTitle: '한리더 알려 주기' });
-        return;
+      } else if (navigator.share) {
+        await navigator.share({ title: '한리더', text: SHARE_TEXT, url: SHARE_URL });
+      } else {
+        await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SHARE_URL);
+        toast('소개 글과 주소를 복사했습니다');
+        return; // 복사만 한 것은 세지 않는다
       }
-      if (navigator.share) { await navigator.share({ title: '한리더', text: SHARE_TEXT, url: SHARE_URL }); return; }
-      await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SHARE_URL);
-      toast('소개 글과 주소를 복사했습니다');
+      thankShare();
     } catch (e) {
       if (!isCancel(e)) toast('알려 주기를 열지 못했습니다');
     }
   }
+  function thankShare() {
+    if (!window.HanAds) return;
+    var r = HanAds.noteShare();
+    if (r.gained) toast('고맙습니다! 광고 없는 기간이 한 달 늘었습니다');
+    else if (r.capped) toast('고맙습니다! 광고 없는 기간이 이미 가장 길게 쌓여 있습니다');
+    else toast('고맙습니다! (' + r.count + '/3)');
+  }
+
+  // 평가 부탁: 보상 없이 부탁만 한다(평가에 보상을 걸면 구글 플레이 정책 위반).
+  function rateApp() {
+    closeDialogs();
+    location.href = STORE_URL; // 앱에서는 Capacitor가 플레이 스토어 앱으로 넘긴다
+  }
+
+  // 첫 화면의 부탁 카드: 문서를 여러 번 연 사람에게 한 번만, 문서를 보는 중에는 띄우지 않는다.
+  function maybeAsk() {
+    var card = $('ask-card');
+    var opens = parseInt(localStorage.getItem('openCount'), 10) || 0;
+    card.hidden = !(opens >= ASK_AFTER_OPENS && localStorage.getItem('askDone') !== '1');
+  }
+  function askDone() { localStorage.setItem('askDone', '1'); $('ask-card').hidden = true; }
 
   // ----- 화면 단추 -----
   function pick() { closeDialogs(); fileInput.value = ''; fileInput.click(); }
@@ -434,8 +466,18 @@
   $('m-send').addEventListener('click', sendCurrent);
   $('m-tell').addEventListener('click', tellFriends);
   $('btn-tell2').addEventListener('click', tellFriends);
-  $('btn-more').addEventListener('click', function () { $('menu').showModal(); });
+  $('btn-more').addEventListener('click', function () {
+    $('m-status').textContent = window.HanAds ? HanAds.statusText() : '';
+    $('menu').showModal();
+  });
+  $('m-rate').hidden = $('ask-rate').hidden = !STORE_LIVE;
+  if (!STORE_LIVE) $('ask-text').textContent = '한리더가 편하셨나요? 카톡 문서를 못 여는 분께 알려 주시면 큰 힘이 됩니다.';
+  $('m-rate').addEventListener('click', rateApp);
+  $('ask-tell').addEventListener('click', function () { askDone(); tellFriends(); });
+  $('ask-rate').addEventListener('click', function () { askDone(); rateApp(); });
+  $('ask-close').addEventListener('click', askDone);
   refreshRecent();
+  maybeAsk();
   fileInput.addEventListener('change', async function () {
     var f = fileInput.files && fileInput.files[0];
     if (!f) return;

@@ -26,4 +26,49 @@
   bar.querySelector('.ad-sub').textContent = ad.sub;
   bar.querySelector('.ad-go').textContent = ad.go;
   bar.setAttribute('aria-label', '광고: ' + ad.title);
+
+  // ----- 광고 없는 기간 -----
+  // 처음 켠 날부터 30일은 광고 없음. '한리더 알려 주기'를 3번 하면 30일 더(보상은 평가가 아니라 알려 주기에만 건다 —
+  // 평가에 보상을 거는 것은 구글 플레이 정책 위반). 연달아 눌러 쌓는 것을 막으려 오늘부터 최대 62일 앞까지만 쌓인다.
+  // 기록은 이 기기 안(localStorage)에만 둔다. 앱 데이터를 지우면 처음부터 다시 센다.
+  var DAY = 86400000, FREE_DAYS = 30, BONUS_DAYS = 30, SHARES_PER_BONUS = 3, MAX_AHEAD_DAYS = 62;
+  function num(k) { var v = parseInt(localStorage.getItem(k), 10); return isFinite(v) ? v : 0; }
+  var first = num('firstRun');
+  if (!first) { first = Date.now(); localStorage.setItem('firstRun', String(first)); }
+
+  function freeUntil() { return Math.max(first + FREE_DAYS * DAY, num('adFreeUntil')); }
+  function removed() { return localStorage.getItem('adRemoved') === '1'; } // 광고 지우기 결제(나중에)
+  function isFree() { return removed() || Date.now() < freeUntil(); }
+  function refresh() { document.body.classList.toggle('no-ad', isFree()); }
+
+  // 알려 주기 한 번 마쳤을 때 부른다. 반환: { count: 이번 묶음에서 몇 번째(1~3), gained: 한 달이 늘었나, capped: 이미 최대라 못 늘었나 }
+  function noteShare() {
+    var n = num('shareCount') + 1;
+    var res = { count: n, gained: false, capped: false };
+    if (n >= SHARES_PER_BONUS) {
+      var now = Date.now(), limit = now + MAX_AHEAD_DAYS * DAY;
+      var base = Math.max(now, freeUntil());
+      var until = Math.min(base + BONUS_DAYS * DAY, limit);
+      if (until > freeUntil()) { localStorage.setItem('adFreeUntil', String(until)); res.gained = true; }
+      else res.capped = true;
+      n = 0;
+    }
+    localStorage.setItem('shareCount', String(n));
+    refresh();
+    return res;
+  }
+
+  // 메뉴에 보여 줄 한 줄
+  function statusText() {
+    if (removed()) return '광고 없는 한리더를 쓰고 계십니다. 고맙습니다!';
+    var left = SHARES_PER_BONUS - num('shareCount');
+    var more = '친구에게 ' + left + '번 더 알려 주시면 광고 없이 한 달 더.';
+    if (!isFree()) return more;
+    var d = new Date(freeUntil());
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일까지 광고 없이 보실 수 있습니다. ' + more;
+  }
+
+  refresh();
+  setInterval(refresh, 60 * 1000); // 기간이 끝나면 앱을 다시 켜지 않아도 광고 줄이 나타난다
+  window.HanAds = { noteShare: noteShare, statusText: statusText, isFree: isFree, refresh: refresh };
 })();

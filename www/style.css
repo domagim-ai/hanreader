@@ -21,6 +21,7 @@ html.dark {
   --bar: #1c1c1c;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* 단추 모양 규칙(display:block 등)이 숨김을 덮지 못하게 */
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
@@ -343,3 +344,15 @@ body.no-ad #adbar { display: none; }
   border-radius: 6px; padding: 6px 10px;
 }
 html.dark #adbar .ad-go { color: #10233f; }
+
+/* 알려 주기·평가 부탁 카드: 첫 화면에서만, 한 번만 */
+.ask-card {
+  max-width: 480px; margin: 24px auto 0; padding: 14px 16px; text-align: left;
+  border: 1px solid var(--accent); border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.ask-card p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+.ask-card .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask-card .ask-btn { height: 38px !important; padding: 0 14px !important; font-size: 15px !important; }
+.ask-card .link { margin-left: auto; color: var(--muted) !important; }
+#m-status { margin: 0 0 12px; }
