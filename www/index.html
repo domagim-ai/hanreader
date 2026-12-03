@@ -15,8 +15,8 @@
     <button id="btn-bigger" class="size-btn" type="button" aria-label="글자 크게"><span class="ga big">가</span><span class="sign">+</span></button>
     <button id="btn-find" class="icon" type="button" aria-label="문서 안에서 찾기">🔍</button>
     <button id="btn-rotate" class="icon" type="button" aria-label="화면 가로·세로 돌리기">⟳</button>
-    <button id="btn-dark" class="icon" type="button" aria-label="다크 모드">◐</button>
-    <button id="btn-info" class="icon" type="button" aria-label="정보">ⓘ</button>
+    <button id="btn-send" class="icon" type="button" aria-label="이 문서 보내기">📤</button>
+    <button id="btn-more" class="icon" type="button" aria-label="더 보기">⋮</button>
   </header>
   <div id="findbar" hidden>
     <input id="find-input" type="search" placeholder="문서에서 찾을 낱말" enterkeyhint="search" autocomplete="off">
@@ -32,6 +32,12 @@
       <p>TXT · PDF · HWPX · HWP · 워드 · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
       <p class="muted">문서는 이 기기 안에서만 처리되며 어디로도 전송되지 않습니다.</p>
       <button id="btn-open2" type="button">파일 열기</button>
+      <div class="recent-box" hidden>
+        <h2>최근 문서</h2>
+        <ul class="recent-list"></ul>
+        <p class="muted small">최근 문서는 이 휴대폰 안에만 보관됩니다. <button type="button" class="link recent-clear">목록 지우기</button></p>
+      </div>
+      <button id="btn-tell2" type="button" class="link tell">한리더를 친구에게 알려 주기</button>
     </section>
   </main>
 
@@ -46,6 +52,25 @@
   </div>
   <input id="file-input" type="file" hidden
          accept=".txt,.pdf,.hwp,.hwpx,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
+
+  <dialog id="recent">
+    <h2>문서 열기</h2>
+    <button id="btn-pick" type="button" class="wide">기기에서 파일 고르기</button>
+    <div class="recent-box" hidden>
+      <h3>최근 문서</h3>
+      <ul class="recent-list"></ul>
+      <p class="muted small">이 휴대폰 안에만 보관됩니다. <button type="button" class="link recent-clear">목록 지우기</button></p>
+    </div>
+    <form method="dialog"><button type="submit">닫기</button></form>
+  </dialog>
+
+  <dialog id="menu">
+    <button id="m-dark" type="button" class="wide">◐ 다크 모드 켜기·끄기</button>
+    <button id="m-send" type="button" class="wide">📤 이 문서 보내기</button>
+    <button id="m-tell" type="button" class="wide">💬 한리더 친구에게 알려 주기</button>
+    <button id="m-info" type="button" class="wide">ⓘ 정보·라이선스</button>
+    <form method="dialog"><button type="submit">닫기</button></form>
+  </dialog>
 
   <dialog id="info">
     <h2>한리더 <span id="app-version"></span></h2>
@@ -75,6 +100,7 @@
   <script src="render-pptx.js"></script>
   <script src="render-docx.js"></script>
   <script src="search.js"></script>
+  <script src="recent.js"></script>
   <script src="render-txt.js"></script>
   <script src="render-hwpx.js"></script>
   <script src="render-hwp.js"></script>

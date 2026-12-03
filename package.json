@@ -15,6 +15,7 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/screen-orientation": "^8.0.2",
+    "@capacitor/share": "^8.0.3",
     "cfb": "^1.2.2",
     "dxf-parser": "^1.1.2",
     "hwp.js": "^0.0.3",

@@ -41,8 +41,8 @@ body {
   background: transparent; color: var(--fg);
   font-size: 15px; font-family: inherit;
 }
-#btn-open, #welcome button { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; white-space: nowrap; }
-html.dark #btn-open, html.dark #welcome button { color: #10233f !important; }
+#btn-open, #btn-open2, #btn-pick { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; white-space: nowrap; }
+html.dark #btn-open, html.dark #btn-open2, html.dark #btn-pick { color: #10233f !important; }
 /* 글자 크기 단추: 작은 가 / 큰 가 로 구분하고 눈에 띄게 채운다 */
 #toolbar .size-btn {
   min-width: 48px; height: 40px; padding: 0 8px;
@@ -71,10 +71,35 @@ html.dark #btn-open, html.dark #welcome button { color: #10233f !important; }
   height: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   background: var(--bar);
 }
-#welcome { padding: 18vh 24px 0; text-align: center; }
+#welcome { padding: 10vh 24px 32px; text-align: center; }
 #welcome h1 { margin: 0 0 8px; font-size: 28px; }
 #welcome p { margin: 6px 0; }
-#welcome button { margin-top: 20px; height: 44px; padding: 0 24px; font-size: 16px; }
+#btn-open2 { margin-top: 20px; height: 44px !important; padding: 0 24px !important; font-size: 16px !important; }
+#welcome .recent-box { max-width: 480px; margin: 28px auto 0; text-align: left; }
+#welcome .recent-box h2 { font-size: 15px; color: var(--muted); margin: 0 0 6px; }
+#welcome .tell { margin-top: 24px; }
+.small { font-size: 12px; }
+/* 글자처럼 보이는 단추 */
+button.link, #welcome button.link, dialog button.link {
+  border: 0 !important; background: none !important; padding: 0 2px !important; height: auto !important; min-width: 0 !important;
+  color: var(--accent) !important; text-decoration: underline; font-size: inherit !important;
+}
+/* 최근 문서 목록 */
+.recent-list { list-style: none; padding: 0 !important; margin: 0 !important; border-top: 1px solid var(--line); }
+.recent-list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); margin: 0 !important; }
+.recent-list .open {
+  flex: 1; min-width: 0; text-align: left; border: 0 !important; background: none !important;
+  height: auto !important; padding: 10px 2px !important; color: var(--fg) !important; font-family: inherit;
+}
+.recent-list .nm { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-list .meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.recent-list .kind { display: inline-block; min-width: 38px; font-size: 11px; font-weight: 700; color: var(--accent); }
+.recent-list .del { border: 0 !important; background: none !important; color: var(--muted) !important; min-width: 36px !important; font-size: 16px; }
+/* 메뉴·대화 상자의 넓은 단추 */
+dialog button.wide { display: block; width: 100%; height: 46px; margin: 0 0 8px; text-align: left; padding: 0 14px; font-size: 16px; }
+#btn-pick.wide { text-align: center; }
+#recent .recent-box { margin-top: 10px; }
+#recent { max-height: 86vh; }
 .muted { color: var(--muted); font-size: 14px; }
 
 #status {

@@ -10,8 +10,13 @@
     fontIndex: clampIndex(parseInt(localStorage.getItem('fontIndex'), 10), FONT_STEPS, 2),
     zoomIndex: 0,
     current: null,   // 현재 렌더러가 돌려준 핸들
-    loadId: 0        // 새 문서를 열면 이전 작업을 무효로 만드는 번호
+    loadId: 0,       // 새 문서를 열면 이전 작업을 무효로 만드는 번호
+    doc: null,       // 보고 있는 문서 { blob, name } — 다시 보내기에 쓴다
+    fromOutside: false // 카카오톡 등 다른 앱이 넘겨 준 문서인가(뒤로 가기 때 앱을 닫는다)
   };
+  // 한리더 알려주기에 넣을 주소. 플레이 스토어에 올리면 스토어 주소로 바꾼다.
+  var SHARE_URL = 'https://github.com/domagim-ai/hanreader/releases/latest';
+  var SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 광고 창 없이 바로 여는 무료 앱 "한리더"예요.';
 
   function clampIndex(i, arr, fallback) {
     return (Number.isInteger(i) && i >= 0 && i < arr.length) ? i : fallback;
@@ -143,8 +148,16 @@
   });
 
   // ----- 문서 열기 -----
-  async function openBytes(bytes, name) {
+  // opts.fromRecent: 최근 목록에서 연 것(목록에 다시 넣지 않는다)
+  // opts.outside: 다른 앱이 넘겨 준 것
+  async function openBytes(bytes, name, opts) {
+    opts = opts || {};
     var id = ++state.loadId;
+    state.fromOutside = !!opts.outside;
+    closeDialogs();
+    // PDF.js는 넘겨받은 버퍼를 일꾼 스레드로 옮겨 비워 버리므로 사본을 먼저 떠 둔다.
+    var keep = bytes && bytes.length ? new Blob([bytes]) : null;
+    state.doc = null;
     var ctx = {
       cancelled: function () { return id !== state.loadId; },
       status: function (t) { if (id === state.loadId && t) setLoading(true, t); }
@@ -184,9 +197,12 @@
 
       if (ctx.cancelled() || !handle) { if (handle && handle.dispose) handle.dispose(); return; }
       state.current = handle;
+      state.doc = keep && { blob: keep, name: name || '문서' };
       finder.reset(handle);
       document.body.dataset.kind = fmt.kind;
+      document.body.classList.add('has-doc');
       setLoading(false);
+      if (keep && !opts.fromRecent) HanRecent.add(keep, name, fmt.kind).then(refreshRecent);
     } catch (e) {
       if (ctx.cancelled()) return;
       console.error(e);
@@ -245,7 +261,7 @@
     setLoading(true);
     try {
       var bytes = await readNative(url);
-      await openBytes(bytes, name || '받은 문서');
+      await openBytes(bytes, name || '받은 문서', { outside: true });
     } catch (e) {
       console.error(e);
       setLoading(false);
@@ -254,21 +270,172 @@
   }
 
   if (isNative && cap.Plugins && cap.Plugins.App) {
-    // 뒤로 가기: 정보 창이 열려 있으면 닫고, 아니면 앱을 닫아 이전 앱(카카오톡 등)으로 돌아간다.
+    // 뒤로 가기: 열린 창·찾기 줄을 먼저 닫는다. 앱 안에서 고른 문서면 첫 화면(최근 문서)으로,
+    // 카카오톡 등에서 넘어온 문서나 첫 화면이면 앱을 닫아 이전 앱으로 돌아간다.
     cap.Plugins.App.addListener('backButton', function () {
       var open = document.querySelector('dialog[open]');
       if (open) { open.close(); return; }
       if (!findBar.hidden) { closeFind(); return; }
+      if (state.current && !state.fromOutside) { showHome(); return; }
       cap.Plugins.App.exitApp();
     });
     cap.Plugins.App.addListener('appUrlOpen', function (ev) { openNativeUrl(ev && ev.url); });
     cap.Plugins.App.getLaunchUrl().then(function (r) { if (r && r.url) openNativeUrl(r.url); }).catch(function () {});
   }
 
+  // ----- 첫 화면·최근 문서 -----
+  var welcomeEl = $('welcome');
+  function closeDialogs() {
+    document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+  }
+  function showHome() {
+    state.loadId++;
+    closeFind();
+    if (state.current && state.current.dispose) { try { state.current.dispose(); } catch (e) {} }
+    state.current = null; state.doc = null; state.fromOutside = false;
+    viewerEl.innerHTML = '';
+    viewerEl.appendChild(welcomeEl);
+    nameEl.textContent = '문서를 열어 주세요'; nameEl.title = '';
+    document.body.classList.remove('has-doc');
+    delete document.body.dataset.kind;
+    setLoading(false); setStatus(null);
+    window.scrollTo(0, 0);
+    refreshRecent();
+  }
+
+  var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', pptx: 'PPT', docx: '워드', txt: 'TXT' };
+  function sizeText(n) {
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
+    return (n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0) + 'MB';
+  }
+  function whenText(t) {
+    var d = new Date(t), now = new Date();
+    var hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (d.toDateString() === now.toDateString()) return '오늘 ' + hm;
+    var y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return '어제 ' + hm;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+
+  async function refreshRecent() {
+    var items = await HanRecent.list();
+    document.querySelectorAll('.recent-box').forEach(function (box) {
+      var ul = box.querySelector('.recent-list');
+      ul.innerHTML = '';
+      items.forEach(function (it) {
+        var li = document.createElement('li');
+        var open = document.createElement('button');
+        open.type = 'button'; open.className = 'open';
+        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name;
+        var meta = document.createElement('span'); meta.className = 'meta';
+        var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = KIND_LABEL[it.kind] || '';
+        meta.appendChild(kind);
+        meta.appendChild(document.createTextNode(whenText(it.at) + ' · ' + sizeText(it.size)));
+        open.appendChild(nm); open.appendChild(meta);
+        open.addEventListener('click', function () { openRecent(it.id); });
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'del'; del.textContent = '✕';
+        del.setAttribute('aria-label', it.name + ' 목록에서 빼기');
+        del.addEventListener('click', function () { HanRecent.remove(it.id).then(refreshRecent); });
+        li.appendChild(open); li.appendChild(del);
+        ul.appendChild(li);
+      });
+      box.hidden = !items.length;
+    });
+    return items;
+  }
+
+  async function openRecent(id) {
+    closeDialogs();
+    setLoading(true);
+    try {
+      var r = await HanRecent.get(id);
+      if (!r) throw new Error('보관된 사본이 없습니다. 원래 파일을 다시 열어 주세요.');
+      await openBytes(r.bytes, r.name, { fromRecent: true });
+    } catch (e) {
+      setLoading(false);
+      showError('문서를 열 수 없습니다', String((e && e.message) || e));
+    }
+    refreshRecent();
+  }
+
+  document.querySelectorAll('.recent-clear').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (confirm('최근 문서 목록과 보관된 사본을 모두 지울까요?')) HanRecent.clear().then(refreshRecent);
+    });
+  });
+
+  // ----- 보내기·알려주기 -----
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { var s = String(fr.result); resolve(s.slice(s.indexOf(',') + 1)); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function isCancel(e) { return /cancel/i.test(String((e && (e.message || e.name)) || e)); }
+
+  // 보고 있는 문서를 카카오톡·메일 등으로 다시 보낸다(원본 그대로).
+  async function sendCurrent() {
+    closeDialogs();
+    var doc = state.doc;
+    if (!doc) { toast('먼저 문서를 여세요'); return; }
+    var safe = doc.name.replace(/[\\/:*?"<>|]/g, '_') || '문서';
+    try {
+      if (isNative && cap.Plugins.Share && cap.Plugins.Filesystem) {
+        setStatus('보낼 준비 중…');
+        var data = await blobToBase64(doc.blob);
+        var w = await cap.Plugins.Filesystem.writeFile({ path: 'share/' + safe, data: data, directory: 'CACHE', recursive: true });
+        setStatus(null);
+        await cap.Plugins.Share.share({ files: [w.uri], dialogTitle: '이 문서 보내기' });
+        return;
+      }
+      var file = new File([doc.blob], safe, { type: doc.blob.type || 'application/octet-stream' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: safe }); return; }
+      // 공유를 못 하는 환경(PC 브라우저 등): 내려받기로 대신한다.
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = safe;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    } catch (e) {
+      setStatus(null);
+      if (!isCancel(e)) { console.error(e); toast('보내지 못했습니다'); }
+    }
+  }
+
+  // 한리더를 친구에게 알려 준다(앱 주소와 소개 한 줄).
+  async function tellFriends() {
+    closeDialogs();
+    try {
+      if (isNative && cap.Plugins.Share) {
+        await cap.Plugins.Share.share({ title: '한리더', text: SHARE_TEXT, url: SHARE_URL, dialogTitle: '한리더 알려 주기' });
+        return;
+      }
+      if (navigator.share) { await navigator.share({ title: '한리더', text: SHARE_TEXT, url: SHARE_URL }); return; }
+      await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SHARE_URL);
+      toast('소개 글과 주소를 복사했습니다');
+    } catch (e) {
+      if (!isCancel(e)) toast('알려 주기를 열지 못했습니다');
+    }
+  }
+
   // ----- 화면 단추 -----
-  function pick() { fileInput.value = ''; fileInput.click(); }
-  $('btn-open').addEventListener('click', pick);
+  function pick() { closeDialogs(); fileInput.value = ''; fileInput.click(); }
+  // 열기: 최근 문서가 있으면 목록 창을, 없으면 바로 파일 고르기를 연다.
+  $('btn-open').addEventListener('click', async function () {
+    var items = await refreshRecent();
+    if (items.length) $('recent').showModal(); else pick();
+  });
   $('btn-open2').addEventListener('click', pick);
+  $('btn-pick').addEventListener('click', pick);
+  $('btn-send').addEventListener('click', sendCurrent);
+  $('m-send').addEventListener('click', sendCurrent);
+  $('m-tell').addEventListener('click', tellFriends);
+  $('btn-tell2').addEventListener('click', tellFriends);
+  $('btn-more').addEventListener('click', function () { $('menu').showModal(); });
+  refreshRecent();
   fileInput.addEventListener('change', async function () {
     var f = fileInput.files && fileInput.files[0];
     if (!f) return;
@@ -282,10 +449,11 @@
   });
   $('btn-smaller').addEventListener('click', function () { step(-1); });
   $('btn-bigger').addEventListener('click', function () { step(+1); });
-  $('btn-dark').addEventListener('click', function () {
+  $('m-dark').addEventListener('click', function () {
+    closeDialogs();
     applyDark(!document.documentElement.classList.contains('dark'));
   });
-  $('btn-info').addEventListener('click', function () { $('info').showModal(); });
+  $('m-info').addEventListener('click', function () { closeDialogs(); $('info').showModal(); });
 
   // 화면 돌리기: 누를 때마다 가로 ↔ 세로로 고정한다(앱을 다시 켜면 휴대폰 설정을 따른다).
   $('btn-rotate').addEventListener('click', async function () {
