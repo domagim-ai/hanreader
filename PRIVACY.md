@@ -1,7 +1,7 @@
 # 한리더 개인정보처리방침
 
 시행일: 2026년 12월 3일
-운영자: 정테크(Jeongtech LLC)
+운영자: 바른기술 유한책임회사
 
 한리더(HanReader, 앱 ID `kr.co.ddanggae.hanreader`)는 휴대폰에서 문서를 여는 뷰어입니다. 이 방침은 한리더가 어떤 정보를 어떻게 다루는지 설명합니다.
 
@@ -52,7 +52,7 @@
 
 ## 9. 문의
 
-- 개인정보 보호책임자: 정테크 대표
+- 개인정보 보호책임자: 바른기술 유한책임회사 대표
 - 문의: [GitHub 이슈](https://github.com/domagim-ai/hanreader/issues) 또는 구글 플레이 스토어의 개발자 연락처
 
 ---
@@ -60,7 +60,7 @@
 # HanReader Privacy Policy
 
 Effective date: December 3, 2026
-Operator: Jeongtech LLC
+Operator: 바른기술 유한책임회사 (Bareun Gisul LLC, Republic of Korea)
 
 HanReader (app ID `kr.co.ddanggae.hanreader`) is a document viewer for Android.
 
