@@ -356,3 +356,35 @@ html.dark #adbar .ad-go { color: #10233f; }
 .ask-card .ask-btn { height: 38px !important; padding: 0 14px !important; font-size: 15px !important; }
 .ask-card .link { margin-left: auto; color: var(--muted) !important; }
 #m-status { margin: 0 0 12px; }
+
+/* ===== PDF로 저장(인쇄) =====
+   ⋮ → 'PDF로 저장'은 안드로이드 인쇄 창을 열고, 사용자가 프린터로 'PDF로 저장'을 고른다.
+   글자가 그림이 아니라 글자로 들어가 PDF에서도 찾기·복사가 된다. 화면 단추·광고·다크 모드는 빼고 흰 종이로 찍는다. */
+@page { size: A4; margin: 12mm; }
+@page hwp { margin: 0; }                 /* HWP는 hwp.js가 쪽 크기(여백 포함)대로 그리므로 종이 여백 없이 1:1 */
+@media print {
+  :root, html.dark {
+    --bg: #fff; --paper: #fff; --fg: #000; --muted: #555; --line: #bbb; --accent: #1f5fbf; --bar: #fff; --ad-h: 0px;
+  }
+  #toolbar, #findbar, #adbar, #navpad, #status, #loading, #welcome, dialog, .ask-card,
+  .doc-xlsx .sheet-tabs, .doc-xlsx .sheet-more, .doc-pdf .page .num { display: none !important; }
+  html, body { height: auto; background: #fff !important; color: #000; }
+  #viewer { padding: 0 !important; min-height: 0; }
+  .hit, .hit.cur { background: none !important; color: inherit !important; outline: 0 !important; }
+  .tbl-wrap, .doc-pptx, .doc-pdf { overflow: visible !important; }
+  tr { break-inside: avoid; }
+  /* HWP: 화면 폭에 맞춘 축소를 풀고 쪽마다 한 장 */
+  .doc-hwp { page: hwp; overflow: visible; padding: 0; }
+  .doc-hwp .hwp-scale { zoom: 1 !important; }
+  .doc-hwp [data-page-number] { box-shadow: none !important; margin: 0 !important; break-after: page; }
+  .doc-hwp .hwp-text { font-size: 11pt; }
+  /* 글 문서는 종이 기준 글자 크기 */
+  .doc-txt, .doc-hwpx, .doc-docx { font-size: 11pt !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; }
+  /* 엑셀: 화면에 고정된 틀을 풀어 지금 시트 전체를 찍는다 */
+  .doc-xlsx { position: static !important; display: block !important; height: auto !important; }
+  .doc-xlsx .sheet-wrap { overflow: visible !important; }
+  .doc-xlsx table { font-size: 9pt; }
+  .doc-xlsx th { position: static !important; }
+  /* 도면: 화면에 보이는 그대로 한 장 */
+  .doc-dxf { position: static !important; height: 180mm !important; }
+}

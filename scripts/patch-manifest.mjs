@@ -117,3 +117,10 @@ if (existsSync(iconRes)) {
   cpSync(iconRes, join(root, 'android', 'app', 'src', 'main', 'res'), { recursive: true, force: true });
   console.log('res: 한리더 아이콘·첫 화면 그림 적용');
 }
+
+// 4) 앱 안 플러그인(PDF로 저장, HanPrintPlugin)과 그것을 등록하는 MainActivity: resources/android/java를 덮어씀
+const javaSrc = join(root, 'resources', 'android', 'java');
+if (existsSync(javaSrc)) {
+  cpSync(javaSrc, join(root, 'android', 'app', 'src', 'main', 'java'), { recursive: true, force: true });
+  console.log('java: HanPrintPlugin·MainActivity 적용');
+}

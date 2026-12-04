@@ -468,8 +468,35 @@
   $('btn-tell2').addEventListener('click', tellFriends);
   $('btn-more').addEventListener('click', function () {
     $('m-status').textContent = window.HanAds ? HanAds.statusText() : '';
+    // PDF로 저장: 문서가 열려 있고 이미 PDF가 아닐 때만
+    $('m-pdf').hidden = !state.doc || document.body.dataset.kind === 'pdf';
     $('menu').showModal();
   });
+  $('m-pdf').addEventListener('click', savePdf);
+
+  // 보고 있는 문서(한글·워드·엑셀 등)를 PDF로 저장한다. 안드로이드 인쇄 창이 열리면 프린터로 'PDF로 저장'을 고른다.
+  // 모양은 style.css의 @media print가 정한다(단추·광고 빼고 흰 A4 종이, 엑셀은 지금 시트).
+  async function savePdf() {
+    closeDialogs();
+    var doc = state.doc;
+    if (!doc) { toast('먼저 문서를 여세요'); return; }
+    var title = doc.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_') || '문서';
+    await new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 50); }); }); // 메뉴가 닫힌 화면으로
+    try {
+      if (isNative) {
+        if (!cap.Plugins.HanPrint) throw new Error('이 판에는 PDF 저장 기능이 없습니다');
+        await cap.Plugins.HanPrint.print({ name: title });
+        toast('프린터에서 ‘PDF로 저장’을 고르세요');
+      } else {
+        var old = document.title;
+        document.title = title; // PC 브라우저는 제목을 PDF 파일 이름으로 쓴다
+        window.print();
+        document.title = old;
+      }
+    } catch (e) {
+      toast('PDF로 저장할 수 없습니다: ' + ((e && e.message) || e)); // 보던 문서는 그대로 둔다
+    }
+  }
   $('m-rate').hidden = $('ask-rate').hidden = !STORE_LIVE;
   if (!STORE_LIVE) $('ask-text').textContent = '한리더가 편하셨나요? 카톡 문서를 못 여는 분께 알려 주시면 큰 힘이 됩니다.';
   $('m-rate').addEventListener('click', rateApp);
