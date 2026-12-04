@@ -18,3 +18,6 @@ google-services.json
 *.aab
 .DS_Store
 Thumbs.db
+
+# 스토어 캡처 중간 결과(문구 얹기 전)
+resources/store/screenshots/raw/

@@ -147,3 +147,5 @@ The app interface is in Korean for now. More languages are planned.
 | 앱 아이콘 | 512×512 PNG | `resources/store/icon-512.png` 준비됨 |
 | 그래픽 이미지(맨 위 배너) | 1024×500 PNG·JPG | 만들 것 |
 | 휴대폰 화면 캡처 | 2~8장, 짧은 쪽 320px 이상 | 만들 것 |
+
+그림은 `py -3 scripts/make-store-art.py`로 다시 만든다: 화면 캡처 `resources/store/screenshots/{ko,en}/`(1080×1920, 6장), 그래픽 이미지 `resources/store/feature-1024x500.png`. 캡처에 쓴 문서는 지어낸 예시(`resources/store/demo/`)다.
