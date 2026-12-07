@@ -27,6 +27,7 @@
 
 ✔ 화면을 가리는 광고가 없습니다
 팝업, 전면 광고, 동영상 광고를 넣지 않습니다. 맨 아래 작은 광고 한 줄뿐이고, 처음 30일은 그것도 없습니다. 친구에게 한리더를 3번 알려 주시면 광고 없이 30일을 더 쓰실 수 있습니다.
+그 한 줄도 광고 회사 광고가 아니라 만든 이의 사이트 소개입니다. 1달러면 광고 줄을 영원히 없앨 수 있습니다.
 
 ✔ 문서는 휴대폰 밖으로 나가지 않습니다
 모든 문서는 휴대폰 안에서만 열립니다. 회원 가입도 없고, 어떤 정보도 모으거나 보내지 않습니다. 인터넷이 없어도 열립니다.
@@ -83,6 +84,7 @@ Got a Korean HWP document on KakaoTalk and can't open it? HanReader opens it wit
 
 ✔ No ads covering your screen
 No pop-ups, no full-screen ads, no video ads. Just one small line at the bottom, and none at all for the first 30 days. Tell three friends about HanReader and get another 30 days ad-free.
+That line is not from an ad network; it only introduces the developer's own websites. Remove it for good for just US$1.
 
 ✔ Your documents never leave your phone
 Everything opens on your device. No sign-up, no tracking, nothing is collected or sent. Works offline.
@@ -119,9 +121,10 @@ The app interface is in Korean for now. More languages are planned.
 | 항목 | 답 | 이유 |
 | --- | --- | --- |
 | 앱 또는 게임 | 앱 | |
-| 무료 또는 유료 | 무료 | 광고 지우기는 나중에 앱 안 결제로 따로 붙인다 |
+| 개발자 계정 | 조직: 바른기술 유한책임회사 (D-U-N-S 필요, 비공개 테스트 조건 없음) | 2026-12-07 대표 결정 |
+| 무료 또는 유료 | 무료 (앱 안 결제 있음) | 광고 지우기 1회 결제, 미화 1달러 상당(관리형 상품, 소모되지 않음) |
 | 카테고리 | 생산성 | |
-| 광고 포함 여부 | **예** | 자체 광고 한 줄이라도 광고로 본다. 표시해도 손해 없음 |
+| 광고 포함 여부 | **예** | 자기 사이트 광고 한 줄이라도 광고로 본다. 광고 회사 광고(AdMob 등)는 넣지 않기로 함(2026-12-07) |
 | 개인정보처리방침 주소 | https://github.com/domagim-ai/hanreader/blob/main/PRIVACY.md | |
 | 웹사이트 | https://github.com/domagim-ai/hanreader | |
 | 이메일 | (대표님이 정할 문의용 이메일) | 스토어에 공개된다 |
@@ -138,7 +141,7 @@ The app interface is in Korean for now. More languages are planned.
 
 "아니요"로 답하면 나머지 질문은 건너뜁니다. 근거: 서버로 보내는 기능이 없고, 휴대폰 안에만 두는 정보는 구글 기준에서 "수집"이 아니다. 공유 창으로 사용자가 직접 보내는 것도 구글 기준에서 "공유"가 아니다(사용자가 시작한 전송).
 
-나중에 AdMob(광고 ID 사용)이나 앱 안 결제를 붙이면 이 설문과 PRIVACY.md를 **그 판을 내기 전에** 고쳐야 한다.
+광고 지우기 결제는 구글 플레이 결제가 처리하고 앱은 구매 여부만 휴대폰에 저장하므로 '수집 안 함'이 그대로 맞다(구글이 처리하는 결제 정보는 개발자 수집으로 보지 않는다. 콘솔 안내를 한 번 더 확인할 것). 정보를 다루는 방식이 바뀌면 이 설문과 PRIVACY.md를 **그 판을 내기 전에** 고쳐야 한다.
 
 ## 그림 자료
 
