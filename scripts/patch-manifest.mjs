@@ -122,5 +122,19 @@ if (existsSync(iconRes)) {
 const javaSrc = join(root, 'resources', 'android', 'java');
 if (existsSync(javaSrc)) {
   cpSync(javaSrc, join(root, 'android', 'app', 'src', 'main', 'java'), { recursive: true, force: true });
-  console.log('java: HanPrintPlugin·MainActivity 적용');
+  console.log('java: HanPrintPlugin·HanBillingPlugin·MainActivity 적용');
+}
+
+// 5) 구글 플레이 결제 라이브러리(광고 지우기, HanBillingPlugin). BILLING 권한은 라이브러리가 매니페스트에 넣는다.
+{
+  const BILLING = 'implementation "com.android.billingclient:billing:8.0.0"';
+  let g = readFileSync(gradlePath, 'utf8');
+  if (!g.includes('com.android.billingclient:billing')) {
+    const m = g.match(/^dependencies\s*\{/m);
+    if (!m) throw new Error('build.gradle에서 dependencies를 찾지 못했습니다.');
+    const at = m.index + m[0].length;
+    g = g.slice(0, at) + '\n    ' + BILLING + ' // hanreader: 광고 지우기 결제' + g.slice(at);
+    writeFileSync(gradlePath, g);
+  }
+  console.log('build.gradle: 구글 플레이 결제 라이브러리');
 }

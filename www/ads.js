@@ -37,9 +37,14 @@
   if (!first) { first = Date.now(); localStorage.setItem('firstRun', String(first)); }
 
   function freeUntil() { return Math.max(first + FREE_DAYS * DAY, num('adFreeUntil')); }
-  function removed() { return localStorage.getItem('adRemoved') === '1'; } // 광고 지우기 결제(나중에)
+  function removed() { return localStorage.getItem('adRemoved') === '1'; } // 광고 지우기 결제(HanBillingPlugin)
   function isFree() { return removed() || Date.now() < freeUntil(); }
   function refresh() { document.body.classList.toggle('no-ad', isFree()); }
+  // 결제·구매 불러오기 결과를 기록한다. 기록은 이 기기 안에만 두고, 진짜 근거는 구글 플레이 구매 내역이다.
+  function setRemoved(on) {
+    if (on) localStorage.setItem('adRemoved', '1'); else localStorage.removeItem('adRemoved');
+    refresh();
+  }
 
   // 알려 주기 한 번 마쳤을 때 부른다. 반환: { count: 이번 묶음에서 몇 번째(1~3), gained: 한 달이 늘었나, capped: 이미 최대라 못 늘었나 }
   function noteShare() {
@@ -70,5 +75,5 @@
 
   refresh();
   setInterval(refresh, 60 * 1000); // 기간이 끝나면 앱을 다시 켜지 않아도 광고 줄이 나타난다
-  window.HanAds = { noteShare: noteShare, statusText: statusText, isFree: isFree, refresh: refresh };
+  window.HanAds = { noteShare: noteShare, statusText: statusText, isFree: isFree, refresh: refresh, removed: removed, setRemoved: setRemoved };
 })();

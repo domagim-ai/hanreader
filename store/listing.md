@@ -123,7 +123,7 @@ The app interface is in Korean for now. More languages are planned.
 | 앱 또는 게임 | 앱 | |
 | 개발자 계정 | 조직: 바른기술 유한책임회사, **법적 영문 이름 JeongTech LLC**(등기부 상호 그대로), 주소 Room 205, 434, Seowon-daero, Wonju-si, Gangwon-do 26485, Republic of Korea (D-U-N-S 필요, 비공개 테스트 조건 없음) | 2026-12-07 대표 결정. 정관 초안의 BareunTech LLC가 아니라 등기부 영문 상호를 쓴다 |
 | 웹사이트 | https://jeongtech.kr | 등기부 공고 홈페이지. 구글이 소유 확인(Search Console)을 요구하면 사이트에 확인 파일을 올린다 |
-| 무료 또는 유료 | 무료 (앱 안 결제 있음) | 광고 지우기 1회 결제, 미화 1달러 상당(관리형 상품, 소모되지 않음) |
+| 무료 또는 유료 | 무료 (앱 안 결제 있음) | 광고 지우기 1회 결제, 미화 1달러 상당(관리형 상품, 소모되지 않음). 콘솔 → 수익 창출 → 제품 → 인앱 상품에 **제품 ID `remove_ads`**(앱 코드 HanBillingPlugin과 같아야 함), 이름 "광고 줄 없애기", 가격 USD 1.00(다른 나라는 구글이 환산)으로 만들고 활성화. 인앱 상품은 결제 권한이 든 AAB를 한 번 올린 뒤에 만들 수 있다 |
 | 카테고리 | 생산성 | |
 | 광고 포함 여부 | **예** | 자기 사이트 광고 한 줄이라도 광고로 본다. 광고 회사 광고(AdMob 등)는 넣지 않기로 함(2026-12-07) |
 | 개인정보처리방침 주소 | https://github.com/domagim-ai/hanreader/blob/main/PRIVACY.md | |

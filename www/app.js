@@ -470,8 +470,50 @@
     $('m-status').textContent = window.HanAds ? HanAds.statusText() : '';
     // PDF로 저장: 문서가 열려 있고 이미 PDF가 아닐 때만
     $('m-pdf').hidden = !state.doc || document.body.dataset.kind === 'pdf';
+    showNoAdButton();
     $('menu').showModal();
   });
+  $('m-noad').addEventListener('click', buyNoAd);
+  $('m-restore').addEventListener('click', function () { restoreNoAd(false); });
+
+  // ----- 광고 지우기(1달러, 한 번 사면 평생) — 구글 플레이 결제(HanBillingPlugin) -----
+  // 앱(플레이 스토어 판)에서만 보인다. 상품을 콘솔에 아직 안 만들었거나 연결이 안 되면 단추를 숨긴다.
+  var billing = isNative && cap.Plugins && cap.Plugins.HanBilling;
+  var noAdPrice = null; // 한 번 가져온 가격(예: ₩1,400)
+  async function showNoAdButton() {
+    var show = !!billing && !!window.HanAds && !HanAds.removed();
+    $('m-noad').hidden = $('m-restore-row').hidden = true;
+    if (!show) return;
+    try {
+      if (!noAdPrice) noAdPrice = (await billing.product()).price || '1달러';
+      $('m-noad').textContent = '✨ 광고 줄 없애기 · ' + noAdPrice + ' (한 번만)';
+      $('m-noad').hidden = $('m-restore-row').hidden = false;
+    } catch (e) { /* 상품이 없거나 연결 실패: 단추 없이 둔다 */ }
+  }
+  async function buyNoAd() {
+    closeDialogs();
+    try {
+      var r = await billing.buy();
+      if (r.owned) { HanAds.setRemoved(true); toast('고맙습니다! 이제 광고 줄이 나오지 않습니다'); }
+      else if (r.pending) toast('결제가 끝나면 광고 줄이 사라집니다');
+    } catch (e) {
+      toast('결제하지 못했습니다: ' + ((e && e.message) || e));
+    }
+  }
+  // quiet: 앱을 켤 때 조용히 확인(알림 없음). 환불된 구매는 광고 줄을 되살린다.
+  async function restoreNoAd(quiet) {
+    if (!billing || !window.HanAds) return;
+    if (!quiet) closeDialogs();
+    try {
+      var r = await billing.restore();
+      HanAds.setRemoved(!!r.owned);
+      if (!quiet) toast(r.owned ? '구매를 불러왔습니다. 광고 줄이 나오지 않습니다' : '이 구글 계정으로 산 기록이 없습니다');
+    } catch (e) {
+      if (!quiet) toast('구매 내역을 불러오지 못했습니다: ' + ((e && e.message) || e)); // 연결이 안 되면 기록을 그대로 둔다
+    }
+  }
+  // ads.js가 app.js 다음에 실리므로 화면이 다 실린 뒤 확인한다.
+  window.addEventListener('load', function () { restoreNoAd(true); });
   $('m-pdf').addEventListener('click', savePdf);
 
   // 보고 있는 문서(한글·워드·엑셀 등)를 PDF로 저장한다. 안드로이드 인쇄 창이 열리면 프린터로 'PDF로 저장'을 고른다.
