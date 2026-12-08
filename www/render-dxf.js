@@ -310,6 +310,9 @@
     text = null; dxf = null;
     if (ctx.cancelled()) return null;
     if (!isFinite(model.box.x0)) throw new Error('표시할 수 있는 도형이 없습니다.' + (skipped.length ? ' (지원하지 않는 도형: ' + skipped.join(', ') + ')' : ''));
+    // 도면 화면에는 자체 안내(.dxf-note)가 있고, 여기서는 'PDF로 저장' 확인에 쓰도록 표시 한계에도 적어 둔다.
+    if (skipped.length) HanLimits.note('표시하지 않은 도형: ' + skipped.join(', ') + '.');
+    if (model.truncated) HanLimits.note('도면이 너무 커서 일부만 표시했습니다.');
     return mount(container, model, skipped);
   }
 

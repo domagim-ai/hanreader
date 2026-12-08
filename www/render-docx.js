@@ -221,7 +221,15 @@
       }
       this.pendingImages.push({ img: img, path: this.rels[id] });
       parent.appendChild(img);
-      break; // 한 그림 개체에 한 장
+      return; // 한 그림 개체에 한 장
+    }
+    if (seenTxbx) return;
+    // 그림도 글상자도 없는 개체: 차트·스마트아트·OLE는 그리지 못하므로 표시 한계로 센다(선·도형 같은 장식은 세지 않음).
+    for (var j = 0; j < all.length; j++) {
+      var ln = all[j].localName;
+      if (ln === 'chart') { HanLimits.add('차트'); return; }
+      if (ln === 'relIds') { HanLimits.add('스마트아트'); return; }
+      if (ln === 'OLEObject') { HanLimits.add('OLE 개체'); return; }
     }
   };
 
@@ -236,6 +244,7 @@
         m.className = 'math';
         m.textContent = c.textContent;
         parent.appendChild(m);
+        HanLimits.add('수식'); // 수식은 기호 배치 없이 글자만 이어 보여 준다
       }
     }
   };
@@ -341,10 +350,10 @@
     this.pendingImages = [];
     for (var i = 0; i < list.length; i++) {
       var item = list[i], f = this.zip.file(item.path);
-      if (!f) continue;
+      if (!f) { HanLimits.add('그림'); continue; }
       var ext = item.path.split('.').pop().toLowerCase();
       var mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp' }[ext];
-      if (!mime) { item.img.replaceWith(Object.assign(document.createElement('span'), { className: 'img-missing', textContent: '[그림]' })); continue; }
+      if (!mime) { HanLimits.add('그림'); item.img.replaceWith(Object.assign(document.createElement('span'), { className: 'img-missing', textContent: '[그림]' })); continue; }
       var url = URL.createObjectURL(new Blob([await f.async('uint8array')], { type: mime }));
       this.urls.push(url);
       item.img.src = url;
@@ -389,7 +398,7 @@
       if (ctx.cancelled()) break;
       var frag = document.createDocumentFragment();
       for (var j = k; j < Math.min(k + BATCH, blocks.length); j++) {
-        try { rd.renderBlock(frag, blocks[j]); } catch (e) { console.warn('문단 하나를 그리지 못함', e); }
+        try { rd.renderBlock(frag, blocks[j]); } catch (e) { HanLimits.add('문단·표'); console.warn('문단 하나를 그리지 못함', e); }
       }
       root.appendChild(frag);
       await rd.loadImages();

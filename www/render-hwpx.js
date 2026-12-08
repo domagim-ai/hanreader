@@ -155,6 +155,9 @@
         } else if (name === 'equation') {
           var sc = kid(c, 'script');
           if (sc && sc.textContent) el.appendChild(document.createTextNode(' [수식: ' + sc.textContent + '] '));
+          HanLimits.add('수식'); // 수식은 입력 글(스크립트)로만 보여 준다
+        } else if (name === 'ole' || name === 'chart' || name === 'video') {
+          HanLimits.add(name === 'video' ? '동영상' : '차트·OLE 개체');
         } else if (name === 'rect' || name === 'ellipse' || name === 'polygon' || name === 'container' || name === 'textart') {
           var box = document.createElement('div');
           this.renderDrawText(box, c);
@@ -169,13 +172,13 @@
     for (var i = 0; i < this.pendingImages.length; i++) {
       var it = this.pendingImages[i];
       var f = this.zip.file(it.path), type = mimeOf(it.path);
-      if (!f || !type) continue;
+      if (!f || !type) { HanLimits.add('그림'); continue; }
       try {
         var buf = await f.async('arraybuffer');
         var url = URL.createObjectURL(new Blob([buf], { type: type }));
         this.urls.push(url);
         it.img.src = url;
-      } catch (e) { /* 그림 하나가 깨져도 본문은 계속 보여 준다 */ }
+      } catch (e) { HanLimits.add('그림'); /* 그림 하나가 깨져도 본문은 계속 보여 준다 */ }
     }
     this.pendingImages = [];
   };

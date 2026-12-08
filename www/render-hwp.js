@@ -54,14 +54,11 @@
     if (!text) throw new Error('문서에서 글자를 찾지 못했습니다.');
     var root = document.createElement('div');
     root.className = 'doc-hwp';
-    var note = document.createElement('p');
-    note.className = 'muted';
-    note.style.padding = '12px 16px 0';
-    note.textContent = '이 문서는 서식을 그릴 수 없어 글자만 표시합니다.';
+    // 안내는 문서 위 표시 한계 줄(limits.js)이 띄운다. 표·그림·쪽 모양이 모두 빠진다는 뜻이라 꼭 알린다.
+    HanLimits.note('이 문서는 서식을 그릴 수 없어 글자만 표시합니다. 표·그림·쪽 모양이 빠져 있습니다.');
     var body = document.createElement('div');
     body.className = 'hwp-text';
     body.textContent = text;
-    root.appendChild(note);
     root.appendChild(body);
     container.appendChild(root);
     return { zoomable: false };

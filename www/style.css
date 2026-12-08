@@ -116,6 +116,18 @@ dialog button.wide { display: block; width: 100%; height: 46px; margin: 0 0 8px;
   background: var(--paper);
 }
 .error-box h2 { margin: 0 0 8px; font-size: 17px; }
+/* 표시 한계 안내 줄: 그리지 못한 차트·그림 등이 있을 때 문서 맨 위에(app.js showLimits) */
+.limits-bar {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 8px 10px; padding: 10px 6px 10px 12px; border-radius: 10px;
+  background: #fff4d6; color: #5a4300; border: 1px solid #e9c768;
+  font-size: 14px; line-height: 1.5;
+}
+html.dark .limits-bar { background: #3a3016; color: #f1dc9c; border-color: #6b5622; }
+.limits-bar span { flex: 1; }
+.limits-bar button {
+  flex: none; width: 32px; height: 32px; border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer;
+}
 .error-box p { margin: 4px 0; color: var(--muted); font-size: 14px; word-break: break-all; }
 
 /* TXT */
@@ -366,7 +378,7 @@ html.dark #adbar .ad-go { color: #10233f; }
   :root, html.dark {
     --bg: #fff; --paper: #fff; --fg: #000; --muted: #555; --line: #bbb; --accent: #1f5fbf; --bar: #fff; --ad-h: 0px;
   }
-  #toolbar, #findbar, #adbar, #navpad, #status, #loading, #welcome, dialog, .ask-card,
+  #toolbar, #findbar, #adbar, #navpad, #status, #loading, #welcome, dialog, .ask-card, .limits-bar,
   .doc-xlsx .sheet-tabs, .doc-xlsx .sheet-more, .doc-pdf .page .num { display: none !important; }
   html, body { height: auto; background: #fff !important; color: #000; }
   #viewer { padding: 0 !important; min-height: 0; }

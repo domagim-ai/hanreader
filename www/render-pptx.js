@@ -436,7 +436,7 @@
           var fb = kid(c, 'Fallback') || kid(c, 'Choice');
           if (fb) await drawTree(deck, fb, host, ctx, part, layers, xf);
         }
-      } catch (e) { console.warn('도형 하나를 그리지 못함', e); }
+      } catch (e) { HanLimits.add('도형'); console.warn('도형 하나를 그리지 못함', e); }
     }
   }
 
@@ -583,6 +583,7 @@
     } else {
       el.classList.add('missing');
       el.textContent = target && /\.(emf|wmf)$/i.test(target) ? '그림(EMF/WMF) 표시 안 됨' : '그림';
+      HanLimits.add('그림');
     }
     var line = lineOf(spPr, kid(pic, 'style'), ctx);
     if (line) el.style.border = line.width + 'px ' + line.style + ' ' + line.color;
@@ -633,6 +634,7 @@
       var uri = (data && data.getAttribute('uri')) || '';
       el.classList.add('missing');
       el.textContent = /chart/.test(uri) ? '차트(표시 안 됨)' : /diagram/.test(uri) ? '스마트아트(표시 안 됨)' : '개체(표시 안 됨)';
+      HanLimits.add(/chart/.test(uri) ? '차트' : /diagram/.test(uri) ? '스마트아트' : '개체');
       host.appendChild(el);
       return;
     }
@@ -810,6 +812,7 @@
         console.error(e);
         frame.classList.add('broken');
         frame.textContent = (i + 1) + '번 슬라이드를 표시하지 못했습니다.';
+        HanLimits.add('슬라이드');
       }
       root.appendChild(frame);
       root.appendChild(no);

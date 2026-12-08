@@ -3,7 +3,7 @@
 // 아니면 화면의 글자(DOM)에서 직접 찾는다.
 (function () {
   var MAX_HITS = 2000;
-  var SKIP = '.sheet-tabs, .dxf-tools, .dxf-note, dialog, .slide-no, .num, script, style, #findbar';
+  var SKIP = '.sheet-tabs, .dxf-tools, .dxf-note, .limits-bar, dialog, .slide-no, .num, script, style, #findbar';
 
   function Finder(viewerEl) {
     this.viewer = viewerEl;

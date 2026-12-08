@@ -38,7 +38,7 @@
           return /^Contents\/section\d+\.xml$/i.test(n);
         });
         if (hasSection) return { kind: 'hwpx', zip: zip };
-        if (zip.files['xl/workbook.xml'] || zip.files['xl/workbook.bin']) return { kind: 'xlsx' };
+        if (zip.files['xl/workbook.xml'] || zip.files['xl/workbook.bin']) return { kind: 'xlsx', zip: zip };
         if (zip.files['word/document.xml']) return { kind: 'docx', zip: zip };
         if (zip.files['ppt/presentation.xml']) return { kind: 'pptx', zip: zip };
         return { kind: 'unsupported', reason: '지원하지 않는 압축 파일입니다.' };

@@ -173,6 +173,7 @@
     state.current = null;
     state.zoomIndex = 0;
     viewerEl.innerHTML = '';
+    HanLimits.reset();
     window.scrollTo(0, 0);
     nameEl.textContent = name || '문서';
     nameEl.title = name || '';
@@ -207,6 +208,8 @@
       document.body.dataset.kind = fmt.kind;
       document.body.classList.add('has-doc');
       setLoading(false);
+      if (fmt.kind === 'xlsx' && fmt.zip) HanLimits.fromXlsxZip(fmt.zip);
+      showLimits(fmt.kind);
       if (keep && !opts.fromRecent) HanRecent.add(keep, name, fmt.kind).then(refreshRecent);
       localStorage.setItem('openCount', String((parseInt(localStorage.getItem('openCount'), 10) || 0) + 1));
     } catch (e) {
@@ -215,6 +218,25 @@
       setLoading(false);
       showError('문서를 열 수 없습니다', String((e && e.message) || e));
     }
+  }
+
+  // 렌더러가 그리지 못한 요소가 있으면 문서 맨 위에 안내 줄을 띄운다(limits.js).
+  // 도면(DXF)은 자체 안내가 있어 줄은 띄우지 않고, 'PDF로 저장' 확인에만 쓴다.
+  function showLimits(kind) {
+    if (!HanLimits.any() || kind === 'dxf') return;
+    var bar = document.createElement('div');
+    bar.className = 'limits-bar';
+    bar.setAttribute('role', 'note');
+    var text = document.createElement('span');
+    text.textContent = '⚠ 원본과 다르게 보일 수 있습니다. ' + HanLimits.summary();
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '✕';
+    close.setAttribute('aria-label', '안내 닫기');
+    close.addEventListener('click', function () { bar.remove(); });
+    bar.appendChild(text);
+    bar.appendChild(close);
+    viewerEl.insertBefore(bar, viewerEl.firstChild);
   }
 
   function base64ToBytes(b64) {
@@ -522,6 +544,8 @@
     closeDialogs();
     var doc = state.doc;
     if (!doc) { toast('먼저 문서를 여세요'); return; }
+    // 빠진 요소가 있는 채로 PDF를 만들면 받는 사람은 빠진 줄 모른다. 한 번 더 묻는다.
+    if (HanLimits.any() && !window.confirm('이 문서는 원본과 다르게 표시된 부분이 있습니다.\n' + HanLimits.summary() + '\n\n보이는 그대로 PDF로 만들까요?')) return;
     var title = doc.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_') || '문서';
     await new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 50); }); }); // 메뉴가 닫힌 화면으로
     try {
