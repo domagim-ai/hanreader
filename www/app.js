@@ -18,7 +18,7 @@
   var SHARE_URL = 'https://github.com/domagim-ai/hanreader/releases/latest';
   var SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 광고 창 없이 바로 여는 무료 앱 "한리더"예요.';
   // 플레이 스토어에 올린 뒤 true로 바꾼다: 평가 단추가 나타나고 알려 주기 주소가 스토어 주소로 바뀐다.
-  var STORE_LIVE = false;
+  var STORE_LIVE = true;
   var STORE_URL = 'https://play.google.com/store/apps/details?id=kr.co.ddanggae.hanreader';
   if (STORE_LIVE) SHARE_URL = STORE_URL;
   var ASK_AFTER_OPENS = 10; // 문서를 이만큼 연 사람에게 알려 주기·평가 부탁 카드를 한 번 보여 준다
