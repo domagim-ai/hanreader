@@ -27,7 +27,7 @@
 | 최근에 연 문서의 사본(최대 12개, 150MB) | `열기` → 최근 문서에서 다시 열기 | 목록에서 하나씩 지우기, `목록 지우기`, 앱 데이터 지우기, 앱 삭제 |
 | 화면 설정(글자 크기, 다크 모드) | 다음에 켤 때 그대로 보여 주기 | 앱 데이터 지우기, 앱 삭제 |
 | 처음 켠 날, 연 문서 수, 알려 주기 횟수, 광고 없는 기간, 평가 안내를 닫았는지 | 광고 없는 기간 계산, 안내 문구를 한 번만 보여 주기 | 앱 데이터 지우기, 앱 삭제 |
-| 광고 지우기를 샀는지(예/아니요) | 광고 줄 숨기기 | 앱 데이터 지우기, 앱 삭제 (구매 자체는 구글 계정에 남아 다시 설치하면 복원됨) |
+| 광고 지우기를 샀는지(예/아니요)와 결제한 날 | 광고 줄 숨기기 | 앱 데이터 지우기, 앱 삭제 (구매 자체는 구글 계정에 남아 다시 설치하면 복원됨) |
 
 앱을 지우면 위 내용은 모두 함께 지워집니다.
 
@@ -41,10 +41,10 @@
 
 ## 6. 광고 지우기 결제
 
-광고 줄은 앱 안 결제(1회, 미화 1달러 상당)로 없앨 수 있습니다(이 기능이 들어간 판부터).
+광고 줄은 앱 안 결제(미화 1달러 상당)로 결제한 날부터 2년 동안 없앨 수 있습니다. 자동으로 다시 결제되지 않습니다(2027년 1월 15일 전에 산 구매는 기한 없음).
 
 - 결제는 **구글 플레이 결제**로 이루어집니다. 카드 번호 등 결제 정보는 구글이 처리하며 한리더와 운영자는 받지 않습니다.
-- 한리더는 구글 플레이에 "광고 지우기를 샀는지"만 물어보고, 그 결과를 휴대폰 안에 저장해 광고 줄을 숨깁니다. 앱을 다시 설치해도 같은 구글 계정이면 다시 확인해 광고가 없어집니다.
+- 한리더는 구글 플레이에 "광고 지우기를 샀는지, 언제 샀는지"만 물어보고, 그 결과를 휴대폰 안에 저장해 광고 줄을 숨깁니다. 앱을 다시 설치해도 같은 구글 계정이면 다시 확인해 광고가 없어집니다.
 - 구글이 운영자에게 알려 주는 주문 정보(주문 번호, 국가, 금액 등)는 환불·문의 처리와 법에 따른 거래 기록 보관에만 씁니다.
 - 결제와 환불에는 구글 플레이 이용약관과 [구글 개인정보처리방침](https://policies.google.com/privacy)이 함께 적용됩니다.
 
@@ -67,6 +67,7 @@
 
 ## 바뀐 기록
 
+- 2026-12-11: 광고 지우기가 결제한 날부터 2년으로 바뀌어, 휴대폰 안에 결제한 날도 저장한다고 밝힘.
 - 2026-12-07: 운영자를 바른기술 유한책임회사로 정함. 광고 회사 광고를 넣지 않는다고 밝힘. 광고 지우기 결제(구글 플레이) 내용 추가.
 - 2026-12-03: 처음 만듦.
 
@@ -84,7 +85,7 @@ HanReader (app ID `kr.co.ddanggae.hanreader`) is a document viewer for Android.
 3. **Stored only on your device:** copies of recently opened documents (up to 12 files / 150 MB), display settings (font size, dark mode), and simple counters (first-run date, number of documents opened, number of completed shares, ad-free period, whether the review prompt was dismissed). None of this leaves the device. Remove it with "Clear list", by clearing the app's data, or by uninstalling.
 4. **Sharing:** "Send" and "Tell a friend" open Android's share sheet. Content goes only to the app you choose there. HanReader does not record recipients; it only counts completed shares on the device to calculate the ad-free period.
 5. **Ads:** a single line at the bottom promotes the operator's own websites. No ad networks are used. The line is plain text built into the app and collects nothing. Tapping it opens the website in your browser, where that site's policy applies.
-6. **Remove-ads purchase:** the ad line can be removed with a one-time in-app purchase (about US$1), in versions that include it. Payment is handled by Google Play; we never receive card details. The app only asks Google Play whether the purchase was made and stores the result on the device. Order details Google provides to us (order number, country, amount) are used only for refunds, support and legally required records. Google's terms and [privacy policy](https://policies.google.com/privacy) also apply.
+6. **Remove-ads purchase:** the ad line can be removed for 2 years with an in-app purchase (about US$1) that never renews automatically (purchases before 15 January 2027 have no time limit). Payment is handled by Google Play; we never receive card details. The app only asks Google Play whether and when the purchase was made and stores the result on the device. Order details Google provides to us (order number, country, amount) are used only for refunds, support and legally required records. Google's terms and [privacy policy](https://policies.google.com/privacy) also apply.
 7. **No third-party sharing or processors** by HanReader itself; purchases are processed by Google Play.
 8. **Children:** the app is not directed at children and collects no data from anyone.
 9. **Changes:** if the way information is handled changes, this policy will be updated before that version is released. Past versions are kept in this repository's history.

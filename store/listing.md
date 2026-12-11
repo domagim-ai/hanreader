@@ -27,7 +27,7 @@
 
 ✔ 화면을 가리는 광고가 없습니다
 팝업, 전면 광고, 동영상 광고를 넣지 않습니다. 맨 아래 작은 광고 한 줄뿐이고, 처음 30일은 그것도 없습니다. 친구에게 한리더를 3번 알려 주시면 광고 없이 30일을 더 쓰실 수 있습니다.
-그 한 줄도 광고 회사 광고가 아니라 만든 이의 사이트 소개입니다. 1달러면 광고 줄을 영원히 없앨 수 있습니다.
+그 한 줄도 광고 회사 광고가 아니라 만든 이의 사이트 소개입니다. 1달러면 광고 줄을 2년 동안 없앨 수 있습니다(자동 결제 없음).
 
 ✔ 문서는 휴대폰 밖으로 나가지 않습니다
 모든 문서는 휴대폰 안에서만 열립니다. 회원 가입도 없고, 어떤 정보도 모으거나 보내지 않습니다. 인터넷이 없어도 열립니다.
@@ -84,7 +84,7 @@ Got a Korean HWP document on KakaoTalk and can't open it? HanReader opens it wit
 
 ✔ No ads covering your screen
 No pop-ups, no full-screen ads, no video ads. Just one small line at the bottom, and none at all for the first 30 days. Tell three friends about HanReader and get another 30 days ad-free.
-That line is not from an ad network; it only introduces the developer's own websites. Remove it for good for just US$1.
+That line is not from an ad network; it only introduces the developer's own websites. Remove it for 2 years for just US$1 (no automatic renewal).
 
 ✔ Your documents never leave your phone
 Everything opens on your device. No sign-up, no tracking, nothing is collected or sent. Works offline.
@@ -123,7 +123,7 @@ The app interface is in Korean for now. More languages are planned.
 | 앱 또는 게임 | 앱 | |
 | 개발자 계정 | 조직: 바른기술 유한책임회사, **법적 영문 이름 JeongTech LLC**(등기부 상호 그대로), 주소 Room 205, 434, Seowon-daero, Wonju-si, Gangwon-do 26485, Republic of Korea (D-U-N-S 필요, 비공개 테스트 조건 없음) | 2026-12-07 대표 결정. 정관 초안의 BareunTech LLC가 아니라 등기부 영문 상호를 쓴다 |
 | 웹사이트 | https://jeongtech.kr | 등기부 공고 홈페이지. 구글이 소유 확인(Search Console)을 요구하면 사이트에 확인 파일을 올린다 |
-| 무료 또는 유료 | 무료 (앱 안 결제 있음) | 광고 지우기 1회 결제, 미화 1달러 상당(관리형 상품, 소모되지 않음). 콘솔 → 수익 창출 → 제품 → 인앱 상품에 **제품 ID `remove_ads`**(앱 코드 HanBillingPlugin과 같아야 함), 이름 "광고 줄 없애기", 가격 USD 1.00(다른 나라는 구글이 환산)으로 만들고 활성화. 인앱 상품은 결제 권한이 든 AAB를 한 번 올린 뒤에 만들 수 있다 |
+| 무료 또는 유료 | 무료 (앱 안 결제 있음) | 광고 지우기 결제, 미화 1달러 상당. 결제한 날부터 2년(2026-12-11 결정, 2027-01-15 전에 산 구매는 평생). 2년이 지나면 앱이 구매를 소비해 다시 살 수 있게 한다(자동 결제 없음). 콘솔 → 수익 창출 → 제품 → 인앱 상품에 **제품 ID `remove_ads`**(앱 코드 HanBillingPlugin과 같아야 함), 이름 "광고 줄 없애기", 가격 USD 1.00(다른 나라는 구글이 환산)으로 만들고 활성화. 인앱 상품은 결제 권한이 든 AAB를 한 번 올린 뒤에 만들 수 있다 |
 | 카테고리 | 생산성 | |
 | 광고 포함 여부 | **예** | 자기 사이트 광고 한 줄이라도 광고로 본다. 광고 회사 광고(AdMob 등)는 넣지 않기로 함(2026-12-07) |
 | 개인정보처리방침 주소 | https://github.com/domagim-ai/hanreader/blob/main/PRIVACY.md | |

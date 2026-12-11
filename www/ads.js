@@ -1,6 +1,6 @@
 // 아래 광고 한 줄. 운영자(바른기술)의 사이트 광고(자체 광고)만 보여 준다.
 // 원칙: 표준 배너 크기(50dp, 약 0.8cm) 한 줄만. 전면·동영상·팝업 광고는 넣지 않는다.
-// 광고 회사 광고(AdMob 등)는 넣지 않는다(대표 결정 2026-12-07). 광고 줄은 1달러 앱 안 결제로 없앤다(adRemoved).
+// 광고 회사 광고(AdMob 등)는 넣지 않는다(대표 결정 2026-12-07). 광고 줄은 1달러 앱 안 결제로 2년 동안 없앤다(adRemoved·adPaidAt).
 (function () {
   // 광고 문구는 사실만 쓴다(“확실히”, “100%” 같은 단정 표현 금지 — 표시광고법·구글 정책).
   var HOUSE_ADS = [
@@ -37,14 +37,31 @@
   if (!first) { first = Date.now(); localStorage.setItem('firstRun', String(first)); }
 
   function freeUntil() { return Math.max(first + FREE_DAYS * DAY, num('adFreeUntil')); }
-  function removed() { return localStorage.getItem('adRemoved') === '1'; } // 광고 지우기 결제(HanBillingPlugin)
+
+  // ----- 광고 줄 없애기 결제(HanBillingPlugin) -----
+  // 한 번 결제하면 결제한 날부터 2년 동안 광고 줄이 없다. 2년이 지나면 광고 줄이 돌아오고, 다시 살지 광고와 함께 쓸지 고른다
+  // (자동 청구 없음, 대표 결정 2026-12-11). "한 번 사면 평생"으로 팔던 때(약관이 바뀌는 2027-01-15 전)에 산 구매는 평생 그대로 둔다.
+  var PAID_DAYS = 730, LIFETIME_BEFORE = Date.UTC(2027, 0, 14, 15); // 2027-01-15 0시(한국 시각)
+  function paidAt() { return num('adPaidAt'); } // 결제 시각(구글 플레이 구매 내역에서 받음). 모르면 0
+  function lifetime() { var t = paidAt(); return !t || t < LIFETIME_BEFORE; } // 시각을 아직 못 받았으면 끊지 않는다
+  function paidUntil() { return lifetime() ? Infinity : paidAt() + PAID_DAYS * DAY; }
+  function bought() { return localStorage.getItem('adRemoved') === '1'; }
+  function expired() { return bought() && Date.now() >= paidUntil(); } // 2년이 지났다(다시 고를 때)
+  function removed() { return bought() && Date.now() < paidUntil(); }
   function isFree() { return removed() || Date.now() < freeUntil(); }
   function refresh() { document.body.classList.toggle('no-ad', isFree()); }
   // 결제·구매 불러오기 결과를 기록한다. 기록은 이 기기 안에만 두고, 진짜 근거는 구글 플레이 구매 내역이다.
-  function setRemoved(on) {
-    if (on) localStorage.setItem('adRemoved', '1'); else localStorage.removeItem('adRemoved');
+  function setRemoved(on, time) {
+    if (on) {
+      localStorage.setItem('adRemoved', '1');
+      if (time) localStorage.setItem('adPaidAt', String(time));
+    } else {
+      localStorage.removeItem('adRemoved');
+      localStorage.removeItem('adPaidAt');
+    }
     refresh();
   }
+  function dateText(ms) { var d = new Date(ms); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 
   // 알려 주기 한 번 마쳤을 때 부른다. 반환: { count: 이번 묶음에서 몇 번째(1~3), gained: 한 달이 늘었나, capped: 이미 최대라 못 늘었나 }
   function noteShare() {
@@ -65,7 +82,10 @@
 
   // 메뉴에 보여 줄 한 줄
   function statusText() {
-    if (removed()) return '광고 없는 한리더를 쓰고 계십니다. 고맙습니다!';
+    if (removed()) {
+      return lifetime() ? '광고 없는 한리더를 쓰고 계십니다. 고맙습니다!'
+        : dateText(paidUntil()) + '까지 광고 없는 한리더입니다. 고맙습니다!';
+    }
     var left = SHARES_PER_BONUS - num('shareCount');
     var more = '친구에게 ' + left + '번 더 알려 주시면 광고 없이 한 달 더.';
     if (!isFree()) return more;
@@ -75,5 +95,5 @@
 
   refresh();
   setInterval(refresh, 60 * 1000); // 기간이 끝나면 앱을 다시 켜지 않아도 광고 줄이 나타난다
-  window.HanAds = { noteShare: noteShare, statusText: statusText, isFree: isFree, refresh: refresh, removed: removed, setRemoved: setRemoved };
+  window.HanAds = { noteShare: noteShare, statusText: statusText, isFree: isFree, refresh: refresh, removed: removed, setRemoved: setRemoved, expired: expired };
 })();

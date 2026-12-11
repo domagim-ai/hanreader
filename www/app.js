@@ -498,25 +498,37 @@
   $('m-noad').addEventListener('click', buyNoAd);
   $('m-restore').addEventListener('click', function () { restoreNoAd(false); });
 
-  // ----- 광고 지우기(1달러, 한 번 사면 평생) — 구글 플레이 결제(HanBillingPlugin) -----
+  // ----- 광고 지우기(1달러, 결제한 날부터 2년) — 구글 플레이 결제(HanBillingPlugin) -----
   // 앱(플레이 스토어 판)에서만 보인다. 상품을 콘솔에 아직 안 만들었거나 연결이 안 되면 단추를 숨긴다.
+  // 2년이 지나면 광고 줄이 돌아오고 안내 창(#expired)이 한 번 뜬다: 다시 사거나, 광고 한 줄과 함께 계속 쓴다.
+  // 자동 청구는 없다. 기한 계산과 "2027-01-15 전에 산 구매는 평생" 규칙은 ads.js에 있다.
   var billing = isNative && cap.Plugins && cap.Plugins.HanBilling;
   var noAdPrice = null; // 한 번 가져온 가격(예: ₩1,400)
+  async function loadNoAdPrice() {
+    if (!noAdPrice) noAdPrice = (await billing.product()).price || '1달러';
+    return noAdPrice;
+  }
   async function showNoAdButton() {
     var show = !!billing && !!window.HanAds && !HanAds.removed();
     $('m-noad').hidden = $('m-restore-row').hidden = true;
     if (!show) return;
     try {
-      if (!noAdPrice) noAdPrice = (await billing.product()).price || '1달러';
-      $('m-noad').textContent = '✨ 광고 줄 없애기 · ' + noAdPrice + ' (한 번만)';
+      $('m-noad').textContent = '✨ 광고 줄 없애기 · ' + (await loadNoAdPrice()) + ' (2년)';
       $('m-noad').hidden = $('m-restore-row').hidden = false;
     } catch (e) { /* 상품이 없거나 연결 실패: 단추 없이 둔다 */ }
   }
   async function buyNoAd() {
     closeDialogs();
     try {
+      // 2년이 지난 구매가 남아 있으면 먼저 정리한다(안 하면 구글이 "이미 가진 상품"이라며 결제를 막는다).
+      if (HanAds.expired()) { await billing.consume(); HanAds.setRemoved(false); }
       var r = await billing.buy();
-      if (r.owned) { HanAds.setRemoved(true); toast('고맙습니다! 이제 광고 줄이 나오지 않습니다'); }
+      if (r.owned) {
+        var t = 0;
+        try { t = (await billing.restore()).time || 0; } catch (e) { /* 시각을 못 받으면 지금으로 적는다 */ }
+        HanAds.setRemoved(true, t || Date.now());
+        toast('고맙습니다! ' + (HanAds.removed() ? '이제 광고 줄이 나오지 않습니다' : '구매를 확인하고 있습니다'));
+      }
       else if (r.pending) toast('결제가 끝나면 광고 줄이 사라집니다');
     } catch (e) {
       toast('결제하지 못했습니다: ' + ((e && e.message) || e));
@@ -524,16 +536,44 @@
   }
   // quiet: 앱을 켤 때 조용히 확인(알림 없음). 환불된 구매는 광고 줄을 되살린다.
   async function restoreNoAd(quiet) {
-    if (!billing || !window.HanAds) return;
-    if (!quiet) closeDialogs();
-    try {
-      var r = await billing.restore();
-      HanAds.setRemoved(!!r.owned);
-      if (!quiet) toast(r.owned ? '구매를 불러왔습니다. 광고 줄이 나오지 않습니다' : '이 구글 계정으로 산 기록이 없습니다');
-    } catch (e) {
-      if (!quiet) toast('구매 내역을 불러오지 못했습니다: ' + ((e && e.message) || e)); // 연결이 안 되면 기록을 그대로 둔다
+    if (!window.HanAds) return;
+    if (billing) {
+      if (!quiet) closeDialogs();
+      try {
+        var r = await billing.restore();
+        HanAds.setRemoved(!!r.owned, r.time);
+        if (!quiet) {
+          toast(!r.owned ? '이 구글 계정으로 산 기록이 없습니다'
+            : HanAds.removed() ? '구매를 불러왔습니다. 광고 줄이 나오지 않습니다'
+            : '구매한 지 2년이 지났습니다');
+        }
+      } catch (e) {
+        if (!quiet) toast('구매 내역을 불러오지 못했습니다: ' + ((e && e.message) || e)); // 연결이 안 되면 기록을 그대로 둔다
+      }
     }
+    checkExpired();
   }
+  // 2년이 지났으면 안내 창을 한 번만 보여 준다(같은 구매로는 다시 안 뜬다). 지난 구매는 정리해서 다시 살 수 있게 한다.
+  async function checkExpired() {
+    if (!HanAds.expired()) return;
+    var key = localStorage.getItem('adPaidAt') || '1';
+    var seen = localStorage.getItem('adExpiredSeen') === key;
+    if (billing) {
+      try { await billing.consume(); HanAds.setRemoved(false); } catch (e) { /* 연결 안 됨: 살 때 다시 정리한다 */ }
+    }
+    if (seen) return;
+    localStorage.setItem('adExpiredSeen', key);
+    $('x-buy').hidden = true;
+    if (billing) {
+      try {
+        $('x-buy').textContent = '✨ 2년 더 광고 없이 쓰기 · ' + (await loadNoAdPrice());
+        $('x-buy').hidden = false;
+      } catch (e) { /* 상품을 못 불러오면 안내만 한다 */ }
+    }
+    closeDialogs();
+    $('expired').showModal();
+  }
+  $('x-buy').addEventListener('click', buyNoAd);
   // ads.js가 app.js 다음에 실리므로 화면이 다 실린 뒤 확인한다.
   window.addEventListener('load', function () { restoreNoAd(true); });
   $('m-pdf').addEventListener('click', savePdf);
