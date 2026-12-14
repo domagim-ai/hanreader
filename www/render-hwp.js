@@ -87,6 +87,16 @@
     }
 
     var content = adapt(scaleBox.firstElementChild);
+    // hwp.js는 쪽 높이를 종이 크기로 못박는다. 휴대폰 글꼴이 원본과 달라 글이 조금만 길어져도 흰 종이 밖
+    // (어두운 화면에서는 검은 바탕 위 검은 글자)으로 밀려나므로, 종이가 글을 따라 늘어나게 한다.
+    var sheets = scaleBox.querySelectorAll('[data-page-number]');
+    for (var si = 0; si < sheets.length; si++) {
+      var sh = sheets[si];
+      if (sh.classList.contains('hwpjs-observer') || !sh.style.height) continue;
+      sh.style.minHeight = sh.style.height;
+      sh.style.height = 'auto';
+    }
+    HanTextZoom.fix(scaleBox); // 휴대폰 글자 크게 설정으로 글자만 커져 종이 밖으로 넘치는 것을 막는다
     var zoom = 1;
 
     function pageWidth() {

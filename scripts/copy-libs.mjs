@@ -79,12 +79,56 @@ function hwpLandscapeFix() {
           if (!src.includes(from)) throw new Error('hwp.js 구조가 바뀌어 cfb 교체를 넣지 못했습니다: ' + from);
           src = src.split(from).join(to);
         }
+        // 4) 글자 모양에서 크기·색·글꼴만 쓰고 장평·자간·진하게·기울임·밑줄을 버린다. 장평을 좁힌 문서(공문·계약서에 흔함)는
+        //    글이 원본보다 넓어져 줄이 넘치고 쪽 밖으로 밀려난다. 글자 모양을 마저 입힌다.
+        //    (HWP 5.0 문서 형식 '글자 모양': 장평 UINT8[7]·자간 INT8[7]·상대 크기 UINT8[7], 속성 0번 비트 기울임·1번 진하게·2~3번 밑줄.
+        //     hwp.js는 이 셋을 fontScale·fontSpacing·fontRatio라는 이름으로 읽어 둔다.)
+        const charFrom = `        span.style.fontFamily = fontFace.getFontFamily();
+      }
+
+      container.appendChild(span);`;
+        if (!src.includes(charFrom)) throw new Error('hwp.js 구조가 바뀌어 글자 모양 보정을 넣지 못했습니다.');
+        src = src.replace(charFrom, `        span.style.fontFamily = fontFace.getFontFamily();
+        __hanCharStyle(span, charShape, text);
+      }
+
+      container.appendChild(span);`);
         src = "import * as __hanCfb from 'cfb';\n" + src.replace(target, 'this.hwpDocument = parsePage(__hanLandscape(parse(data, option)));') + `
 function __hanLandscape(doc) {
   (doc.sections || []).forEach(function (s) {
     if (s && s.orientation === 1 && s.width < s.height) { var w = s.width; s.width = s.height; s.height = w; }
   });
   return doc;
+}
+// 장평은 CSS로 글자를 가로로 누를 방법이 마땅치 않아 글자 사이를 좁혀 줄 너비를 맞춘다.
+// 한글·한자(폭 1em)는 (장평-100)%만큼, 영문·숫자(폭 약 0.5em)는 그 절반만큼 좁힌다. 자간은 그대로 더한다.
+function __hanCharStyle(el, cs, text) {
+  var attr = cs.attr >>> 0;
+  if (attr & 2) el.style.fontWeight = '700';
+  if (attr & 1) el.style.fontStyle = 'italic';
+  if (((attr >> 2) & 3) === 1) el.style.textDecoration = 'underline';
+  var scale = (cs.fontScale && cs.fontScale[0]) || 100, spacing = (cs.fontSpacing && cs.fontSpacing[0]) || 0;
+  if (scale < 50 || scale > 200) scale = 100;
+  if (spacing < -50 || spacing > 50) spacing = 0;
+  var wide = (scale - 100) / 100 + spacing / 100, narrow = (scale - 100) / 200 + spacing / 100;
+  if (Math.abs(wide) < 0.005 && Math.abs(narrow) < 0.005) return;
+  function em(v) { return Math.max(-0.3, Math.min(v, 1)).toFixed(3) + 'em'; }
+  el.style.letterSpacing = em(wide);
+  if (Math.abs(wide - narrow) < 0.005 || !text) return;
+  var parts = text.split(/([^\\u1100-\\u11ff\\u2e80-\\u9fff\\uac00-\\ud7a3\\uf900-\\ufaff\\uff00-\\uffef]+)/);
+  if (parts.length < 2) return;
+  el.textContent = '';
+  for (var i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2) {
+      var s = document.createElement('span');
+      s.style.letterSpacing = em(narrow);
+      s.textContent = parts[i];
+      el.appendChild(s);
+    } else {
+      el.appendChild(document.createTextNode(parts[i]));
+    }
+  }
 }
 `;
         return { contents: src, loader: 'js' };

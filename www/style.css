@@ -11,11 +11,20 @@
   --ad-h: 50px;   /* 아래 광고 한 줄(표준 배너 320×50dp, 약 0.8cm). 광고가 없으면 0 */
 }
 body.no-ad { --ad-h: 0px; }
+/* 미색 바탕: 흰 바탕보다 눈부심이 적어 오래 읽기 편하다 */
+html.paper {
+  --bg: #ece3cf;
+  --paper: #f7f0df;
+  --fg: #2a2318;
+  --muted: #6c614d;
+  --line: #d6c9ab;
+  --bar: #f7f0df;
+}
 html.dark {
   --bg: #121212;
   --paper: #1c1c1c;
-  --fg: #e6e6e3;
-  --muted: #9a9a94;
+  --fg: #f1f1ee;
+  --muted: #a8a8a2;
   --line: #3a3a38;
   --accent: #7fb0ff;
   --bar: #1c1c1c;
@@ -99,6 +108,13 @@ button.link, #welcome button.link, dialog button.link {
 .recent-list .kind { display: inline-block; min-width: 38px; font-size: 11px; font-weight: 700; color: var(--accent); }
 .recent-list .del { border: 0 !important; background: none !important; color: var(--muted) !important; min-width: 36px !important; font-size: 16px; }
 /* 메뉴·대화 상자의 넓은 단추 */
+.theme-row { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.theme-row span { flex: none; font-size: 15px; margin-right: 4px; }
+.theme-row button { flex: 1; height: 46px; font-size: 16px; padding: 0 4px; }
+.theme-row button[data-theme="light"] { background: #fff; color: #1c1c1a; }
+.theme-row button[data-theme="paper"] { background: #f7f0df; color: #2a2318; }
+.theme-row button[data-theme="dark"] { background: #1c1c1c; color: #f1f1ee; }
+.theme-row button.on { border: 3px solid var(--accent); font-weight: 700; }
 dialog button.wide { display: block; width: 100%; height: 46px; margin: 0 0 8px; text-align: left; padding: 0 14px; font-size: 16px; }
 #btn-pick.wide { text-align: center; }
 #recent .recent-box { margin-top: 10px; }
@@ -375,7 +391,7 @@ html.dark #adbar .ad-go { color: #10233f; }
 @page { size: A4; margin: 12mm; }
 @page hwp { margin: 0; }                 /* HWP는 hwp.js가 쪽 크기(여백 포함)대로 그리므로 종이 여백 없이 1:1 */
 @media print {
-  :root, html.dark {
+  :root, html.dark, html.paper {
     --bg: #fff; --paper: #fff; --fg: #000; --muted: #555; --line: #bbb; --accent: #1f5fbf; --bar: #fff; --ad-h: 0px;
   }
   #toolbar, #findbar, #adbar, #navpad, #status, #loading, #welcome, dialog, .ask-card, .limits-bar,

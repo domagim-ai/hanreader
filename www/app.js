@@ -27,15 +27,21 @@
     return (Number.isInteger(i) && i >= 0 && i < arr.length) ? i : fallback;
   }
 
-  // ----- 모양(글자 크기·다크 모드) -----
+  // ----- 모양(글자 크기·화면 색) -----
   function applyFont() {
     document.documentElement.style.setProperty('--font-size', FONT_STEPS[state.fontIndex] + 'px');
     localStorage.setItem('fontIndex', String(state.fontIndex));
   }
-  function applyDark(on) {
-    document.documentElement.classList.toggle('dark', on);
-    localStorage.setItem('dark', on ? '1' : '0');
-    syncSystemBars(on);
+  // 화면 색 세 가지: light(흰 바탕) · paper(미색 바탕, 오래 읽기 편함) · dark(검은 바탕)
+  function applyTheme(name) {
+    if (name !== 'paper' && name !== 'dark') name = 'light';
+    var root = document.documentElement;
+    root.classList.toggle('dark', name === 'dark');
+    root.classList.toggle('paper', name === 'paper');
+    localStorage.setItem('theme', name);
+    var btns = document.querySelectorAll('#m-theme button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-theme') === name);
+    syncSystemBars(name === 'dark');
   }
   // 상태 표시줄·내비게이션 바의 아이콘 색을 앱 화면(밝음/어두움)에 맞춘다.
   function syncSystemBars(dark) {
@@ -46,8 +52,11 @@
       }
     } catch (e) {}
   }
-  var savedDark = localStorage.getItem('dark');
-  applyDark(savedDark === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : savedDark === '1');
+  // 고른 적이 없으면 휴대폰 설정(어두운 화면)을 따른다. 'dark'는 화면 색이 둘뿐이던 옛 판의 기록이다.
+  var savedTheme = localStorage.getItem('theme'), savedDark = localStorage.getItem('dark');
+  applyTheme(savedTheme || (savedDark === null
+    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : (savedDark === '1' ? 'dark' : 'light')));
   applyFont();
 
   // A- / A+ : 글 문서(TXT·HWPX)는 글자 크기를, 쪽 문서(PDF·HWP)는 배율을 바꾼다.
@@ -624,9 +633,9 @@
   });
   $('btn-smaller').addEventListener('click', function () { step(-1); });
   $('btn-bigger').addEventListener('click', function () { step(+1); });
-  $('m-dark').addEventListener('click', function () {
-    closeDialogs();
-    applyDark(!document.documentElement.classList.contains('dark'));
+  $('m-theme').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-theme]');
+    if (b) applyTheme(b.getAttribute('data-theme')); // 창을 닫지 않는다: 바뀐 색을 보고 다시 고를 수 있게
   });
   $('m-info').addEventListener('click', function () { closeDialogs(); $('info').showModal(); });
 

@@ -816,6 +816,7 @@
       }
       root.appendChild(frame);
       root.appendChild(no);
+      if (f.slide) HanTextZoom.fix(f.slide); // 휴대폰 글자 크게 설정으로 글자만 커져 틀 밖으로 넘치는 것을 막는다
       frames.push(f);
       if (i === 0) fit();
       await pause();

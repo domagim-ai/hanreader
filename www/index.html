@@ -80,7 +80,12 @@
 
   <dialog id="menu">
     <p id="m-status" class="muted small"></p>
-    <button id="m-dark" type="button" class="wide">◐ 다크 모드 켜기·끄기</button>
+    <div id="m-theme" class="theme-row" role="group" aria-label="화면 색">
+      <span>화면 색</span>
+      <button type="button" data-theme="light">흰색</button>
+      <button type="button" data-theme="paper">미색</button>
+      <button type="button" data-theme="dark">검정</button>
+    </div>
     <button id="m-send" type="button" class="wide">📤 이 문서 보내기</button>
     <button id="m-pdf" type="button" class="wide" hidden>📄 PDF로 저장</button>
     <button id="m-noad" type="button" class="wide" hidden>✨ 광고 줄 없애기</button>
@@ -121,6 +126,7 @@
   <script src="libs/hwp.js"></script>
   <script src="libs/xlsx.full.min.js"></script>
   <script src="limits.js"></script>
+  <script src="textzoom.js"></script>
   <script src="detect.js"></script>
   <script src="libs/dxf-parser.js"></script>
   <script src="render-xlsx.js"></script>
