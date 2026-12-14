@@ -207,6 +207,9 @@
         fmt = { kind: 'xlsx' };
         handle = await HanXlsx.renderCsv(viewerEl, HanTxt.decodeText(bytes), ctx);
       }
+      else if (fmt.kind === 'txt' && /[.](md|markdown)$/i.test(name || '') && !HanTxt.looksBinary(bytes)) {
+        handle = HanMd.render(viewerEl, HanTxt.decodeText(bytes)); // 마크다운은 기호를 제목·목록·표로 꾸며 보여 준다
+      }
       else if (fmt.kind === 'txt') handle = HanTxt.render(viewerEl, bytes, ctx);
       else throw new Error(fmt.reason || '지원하지 않는 형식입니다.');
 

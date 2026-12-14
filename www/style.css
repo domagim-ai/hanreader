@@ -154,6 +154,36 @@ html.dark .limits-bar { background: #3a3016; color: #f1dc9c; border-color: #6b56
   font-family: inherit;
 }
 
+/* 마크다운 꾸며 보기 */
+.doc-md { padding: 8px 16px 24px; font-size: var(--font-size); line-height: 1.7; overflow-wrap: anywhere; }
+.doc-md .md-switch { text-align: right; font-size: 13px; }
+.doc-md .md-switch button { color: var(--muted) !important; font-size: 13px; }
+.doc-md .md-raw { padding: 0; }
+.doc-md h1, .doc-md h2, .doc-md h3, .doc-md h4, .doc-md h5, .doc-md h6 { margin: 1.1em 0 .45em; line-height: 1.35; }
+.doc-md h1 { font-size: 1.6em; border-bottom: 2px solid var(--line); padding-bottom: .25em; }
+.doc-md h2 { font-size: 1.35em; border-bottom: 1px solid var(--line); padding-bottom: .2em; }
+.doc-md h3 { font-size: 1.15em; }
+.doc-md h4, .doc-md h5, .doc-md h6 { font-size: 1em; }
+.doc-md .md-body > :first-child { margin-top: .2em; }
+.doc-md p { margin: 0 0 .8em; }
+.doc-md ul, .doc-md ol { margin: 0 0 .8em; padding-left: 1.5em; }
+.doc-md li { margin: .15em 0; }
+.doc-md li > ul, .doc-md li > ol { margin-bottom: .2em; }
+.doc-md li.md-task { list-style: none; margin-left: -1.3em; }
+.doc-md .md-box { display: inline-block; width: 1.3em; }
+.doc-md blockquote { margin: 0 0 .8em; padding: .1em 0 .1em .9em; border-left: 4px solid var(--line); color: var(--muted); }
+.doc-md blockquote > :last-child { margin-bottom: 0; }
+.doc-md code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; padding: .1em .3em; border-radius: 4px; background: color-mix(in srgb, var(--fg) 9%, transparent); }
+.doc-md pre { margin: 0 0 .9em; padding: 10px 12px; border-radius: 8px; overflow-x: auto; line-height: 1.5; background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.doc-md pre code { padding: 0; background: none; white-space: pre; }
+.doc-md hr { border: 0; border-top: 1px solid var(--line); margin: 1.2em 0; }
+.doc-md .tbl-wrap { overflow-x: auto; margin: 0 0 .9em; }
+.doc-md table { border-collapse: collapse; }
+.doc-md th, .doc-md td { border: 1px solid var(--line); padding: 5px 9px; vertical-align: top; font-size: .93em; }
+.doc-md th { background: color-mix(in srgb, var(--fg) 6%, transparent); font-weight: 700; }
+.doc-md a { color: var(--accent); }
+.doc-md .md-img { color: var(--muted); }
+
 /* HWPX (재배치) */
 .doc-hwpx {
   padding: 16px; background: var(--paper); min-height: 100vh;
@@ -407,7 +437,8 @@ html.dark #adbar .ad-go { color: #10233f; }
   .doc-hwp [data-page-number] { box-shadow: none !important; margin: 0 !important; break-after: page; }
   .doc-hwp .hwp-text { font-size: 11pt; }
   /* 글 문서는 종이 기준 글자 크기 */
-  .doc-txt, .doc-hwpx, .doc-docx { font-size: 11pt !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; }
+  .doc-md .md-switch { display: none !important; }
+  .doc-txt, .doc-md, .doc-hwpx, .doc-docx { font-size: 11pt !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; }
   /* 엑셀: 화면에 고정된 틀을 풀어 지금 시트 전체를 찍는다 */
   .doc-xlsx { position: static !important; display: block !important; height: auto !important; }
   .doc-xlsx .sheet-wrap { overflow: visible !important; }

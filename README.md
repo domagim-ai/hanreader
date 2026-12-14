@@ -65,6 +65,7 @@ www/
   app.js          앱 본체 (파일 받기, 외부 앱에서 열기, 글자 크기·화면 색)
   detect.js       매직 넘버로 형식 판별
   textzoom.js     휴대폰 글자 크게 설정 보정(쪽 모양대로 그리는 HWP·파워포인트에서 글자만 커져 넘치는 것 막기)
+  render-md.js    마크다운(.md) 꾸며 보기: 제목·굵게·목록·표·코드(HTML은 실행하지 않고 글자로, 그림은 불러오지 않음)
   limits.js       표시 한계(그리지 못한 요소) 모으기 → 문서 위 안내 줄·PDF 저장 확인
   render-txt.js   TXT
   render-pdf.js   PDF
