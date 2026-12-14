@@ -522,11 +522,14 @@
   }
   async function showNoAdButton() {
     var show = !!billing && !!window.HanAds && !HanAds.removed();
-    $('m-noad').hidden = $('m-restore-row').hidden = true;
+    $('m-noad').hidden = $('m-restore-row').hidden = $('w-noad-row').hidden = true;
     if (!show) return;
     try {
       $('m-noad').textContent = '✨ 광고 줄 없애기 · ' + (await loadNoAdPrice()) + ' (2년)';
       $('m-noad').hidden = $('m-restore-row').hidden = false;
+      // 첫 화면의 '알려 주기' 아래에도 같은 길을 둔다(가격을 함께 보여 준다)
+      $('w-noad').textContent = '2년 동안 광고 없이 쓰기 · ' + noAdPrice;
+      $('w-noad-row').hidden = false;
     } catch (e) { /* 상품이 없거나 연결 실패: 단추 없이 둔다 */ }
   }
   async function buyNoAd() {
@@ -539,6 +542,7 @@
         var t = 0;
         try { t = (await billing.restore()).time || 0; } catch (e) { /* 시각을 못 받으면 지금으로 적는다 */ }
         HanAds.setRemoved(true, t || Date.now());
+        showNoAdButton(); // 첫 화면의 결제 안내 줄을 거둔다
         toast('고맙습니다! ' + (HanAds.removed() ? '이제 광고 줄이 나오지 않습니다' : '구매를 확인하고 있습니다'));
       }
       else if (r.pending) toast('결제가 끝나면 광고 줄이 사라집니다');
@@ -586,8 +590,9 @@
     $('expired').showModal();
   }
   $('x-buy').addEventListener('click', buyNoAd);
+  $('w-noad').addEventListener('click', buyNoAd);
   // ads.js가 app.js 다음에 실리므로 화면이 다 실린 뒤 확인한다.
-  window.addEventListener('load', function () { restoreNoAd(true); });
+  window.addEventListener('load', function () { restoreNoAd(true).then(showNoAdButton); });
   $('m-pdf').addEventListener('click', savePdf);
 
   // 보고 있는 문서(한글·워드·엑셀 등)를 PDF로 저장한다. 안드로이드 인쇄 창이 열리면 프린터로 'PDF로 저장'을 고른다.
