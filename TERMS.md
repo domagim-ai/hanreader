@@ -33,7 +33,7 @@
 ## 5. 보이는 모습과 책임의 범위
 
 - 한리더는 문서 형식의 공개 자료를 참고해 만든 뷰어입니다. **복잡한 표·서식은 원본 프로그램과 다르게 보일 수 있습니다.** 계약서·공문 등 중요한 문서는 원본 프로그램으로 한 번 더 확인해 주세요.
-- 한리더는 오픈소스(MIT 라이선스)로 공개된 소프트웨어이며, 있는 그대로 제공됩니다.
+- 한리더는 오픈소스(GPL-3.0 라이선스)로 공개된 소프트웨어이며, 있는 그대로 제공됩니다.
 - 운영자는 법이 허용하는 범위에서, 앱을 쓰다 생긴 간접 손해(문서를 잘못 읽어 생긴 손해 등)에 대해 책임을 지지 않습니다. 다만 운영자의 고의나 중대한 과실로 생긴 손해, 그리고 법이 운영자에게 책임을 지우는 경우는 예외입니다.
 
 ## 6. 앱의 변경과 중단
@@ -72,7 +72,7 @@ These terms apply to the Android app **HanReader** (app ID `kr.co.ddanggae.hanre
 2. **Price.** The app and all viewing features are free, with no sign-up. A single line at the bottom promotes the operator's own websites; no ad networks are used. A **Remove ads** purchase (about US$1) hides that line for **2 years** from the purchase date. After that the line returns and the app tells you once; you can buy again or keep using the app with the line. It never renews or charges automatically. Purchases made before 15 January 2027 have no time limit. Features are the same with or without it.
 3. **Payment and refunds.** Purchases are processed by Google Play, and Google Play's terms and refund policy also apply. Reinstalling with the same Google account restores the purchase automatically (or via "Restore purchase" in the menu). You may request a refund through Google Play or by contacting us; statutory consumer rights in your country are not affected. After a refund the ad line may reappear.
 4. **Documents and privacy.** Documents open only on your device and are never sent to us. See the [Privacy Policy](PRIVACY.md). You are responsible for the documents you open or share; please do not use the app to infringe others' rights.
-5. **Display accuracy and liability.** HanReader is built from public format documentation, so complex tables and layouts may look different from the original program; please check important documents in the original software. The app is open-source software (MIT License) provided "as is". To the extent permitted by law, the operator is not liable for indirect damages arising from use of the app, except for damages caused by the operator's intent or gross negligence or where the law provides otherwise.
+5. **Display accuracy and liability.** HanReader is built from public format documentation, so complex tables and layouts may look different from the original program; please check important documents in the original software. The app is open-source software (GPL-3.0 License) provided "as is". To the extent permitted by law, the operator is not liable for indirect damages arising from use of the app, except for damages caused by the operator's intent or gross negligence or where the law provides otherwise.
 6. **Changes and discontinuation.** We may update or change the app. If we stop offering it, we will announce this in advance on Google Play or in this repository; a Remove ads purchase keeps working in the installed app for its remaining period.
 7. **Changes to these terms.** Changes will be recorded in this document with an effective date and announced at least 7 days in advance (30 days for changes unfavorable to users). Past versions remain in this repository's history.
 8. **Governing law.** These terms are governed by the laws of the Republic of Korea. Mandatory consumer protections of your country of residence still apply.

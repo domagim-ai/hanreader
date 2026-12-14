@@ -1,11 +1,11 @@
 # 한리더 (HanReader)
 
-안드로이드 휴대폰에서 **TXT · PDF · HWPX · HWP · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX)** 문서와 **DXF 도면**를 여는 가벼운 무료 뷰어입니다.
+안드로이드 휴대폰에서 **TXT · PDF · HWPX · HWP · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX)** 문서와 **DWG · DXF 도면**을 여는 가벼운 무료 뷰어입니다.
 
 - **문서는 기기 밖으로 나가지 않습니다.** 모든 처리는 휴대폰 안에서 이루어지고, 인터넷이 없어도 동작합니다.
 - 카카오톡·내 파일·메일에서 문서를 누르면 **연결 프로그램** 목록에 나타납니다.
 - 확장자가 없는 파일도 파일 앞부분(매직 넘버)을 보고 형식을 알아냅니다.
-- 코드는 누구나 보고, 고치고, 다시 배포할 수 있습니다(MIT 라이선스).
+- 코드는 누구나 보고, 고치고, 다시 배포할 수 있습니다(GPL-3.0 라이선스 — 고쳐서 배포할 때는 소스도 함께 공개해야 합니다).
 - 개인정보를 수집하지 않습니다. [개인정보처리방침](PRIVACY.md)
 
 ## 설치
@@ -25,7 +25,8 @@
 | XLSX · XLS · CSV | SheetJS로 읽어 시트별 표로 표시. 시트 탭, 병합 셀, 숨김 행·열 반영 | 지원 (값 위주. 셀 색·테두리·차트·그림은 표시 안 함, 암호 걸린 파일 제외) |
 | DOCX | word/document.xml을 읽어 문단·표·그림·번호 매기기를 화면 폭에 맞게 다시 배치 | 지원 (원본 쪽 모양 그대로는 아님, 옛 DOC 제외) |
 | PPTX | 슬라이드 XML을 읽어 도형·글상자·그림·표를 제자리에 배치하고 화면 폭에 맞춤 | 기본 지원 (차트·스마트아트·애니메이션·동영상은 표시 안 함, 옛 PPT 제외) |
-| DXF | dxf-parser로 읽어 캔버스에 표시. 확대·이동, 레이어 켜고 끄기 | 보기 전용 (해치·지시선은 표시 안 함, 글꼴은 기본 글꼴로 대체, DWG·이진 DXF 제외) |
+| DXF | dxf-parser로 읽어 캔버스에 표시. 확대·이동, 레이어 켜고 끄기 | 보기 전용 (해치·지시선은 표시 안 함, 글꼴은 기본 글꼴로 대체, 이진 DXF 제외) |
+| DWG | LibreDWG(웹어셈블리)로 읽어 DXF와 같은 화면에 표시. 부품은 DWG를 열 때만 불러옴 | 보기 전용 (AutoCAD 2000~2013 형식에서 시험, 20MB까지, 해치·삽입 그림은 표시 안 함) |
 
 ## 화면
 
@@ -73,6 +74,7 @@ www/
   render-hwp.js   HWP
   render-xlsx.js  엑셀(XLSX·XLS·CSV)
   render-dxf.js   DXF 도면
+  render-dwg.js   DWG 도면(LibreDWG로 읽어 DXF 화면에 넘김)
   render-pptx.js  파워포인트(PPTX)
   render-docx.js  워드(DOCX)
   search.js       문서 안 찾기
@@ -86,11 +88,11 @@ scripts/
 
 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 
-사용한 오픈소스: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [hwp.js](https://github.com/hahnlee/hwp.js) (Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), [SheetJS CE](https://sheetjs.com) (Apache-2.0), [dxf-parser](https://github.com/gdsestimating/dxf-parser) (MIT), [Capacitor](https://github.com/ionic-team/capacitor) (MIT).
+사용한 오픈소스: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [hwp.js](https://github.com/hahnlee/hwp.js) (Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), [SheetJS CE](https://sheetjs.com) (Apache-2.0), [dxf-parser](https://github.com/gdsestimating/dxf-parser) (MIT), [LibreDWG](https://www.gnu.org/software/libredwg/) · [libredwg-web](https://github.com/mlightcad/libredwg-web) (GPL-3.0), [Capacitor](https://github.com/ionic-team/capacitor) (MIT).
 
 ## 라이선스
 
-[MIT](LICENSE)
+[GPL-3.0-or-later](LICENSE). DWG 도면을 읽는 LibreDWG가 GPL이어서 앱 전체를 GPL로 배포합니다. 0.1.23까지의 판은 MIT였습니다.
 
 ## 아이콘
 

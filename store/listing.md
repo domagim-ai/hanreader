@@ -51,7 +51,7 @@
 • 가로 화면 고정, 다크 모드
 
 ✔ 누구나 볼 수 있는 코드
-한리더는 오픈소스(MIT)입니다. 코드는 GitHub에 공개되어 있습니다.
+한리더는 오픈소스(GPL-3.0)입니다. 코드는 GitHub에 공개되어 있습니다.
 https://github.com/domagim-ai/hanreader
 
 ※ 보기 전용 앱입니다. 문서를 고치지는 못합니다.
@@ -107,7 +107,7 @@ Files without an extension are recognized by their content.
 • Text size, pinch zoom, landscape lock, dark mode
 
 ✔ Open source
-HanReader is open source (MIT): https://github.com/domagim-ai/hanreader
+HanReader is open source (GPL-3.0): https://github.com/domagim-ai/hanreader
 
 Note: view only, no editing. Complex HWP tables and layouts may look different from the original. Password-protected files, legacy DOC/PPT and DWG drawings are not supported.
 
