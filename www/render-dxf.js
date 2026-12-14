@@ -303,11 +303,17 @@
     if (ctx.cancelled()) return null;
     if (!dxf) throw new Error('DXF 도면을 읽지 못했습니다.');
 
+    var skipped = countUnsupported(text);
+    text = null;
+    return renderParsed(container, dxf, skipped, ctx);
+  }
+
+  // 이미 읽어 둔 도면 자료(dxf-parser 모양)를 그린다. DWG(render-dwg.js)도 이 길로 들어온다.
+  async function renderParsed(container, dxf, skipped, ctx) {
     ctx.status('도면 그리는 중…');
     await pause();
     var model = build(dxf);
-    var skipped = countUnsupported(text);
-    text = null; dxf = null;
+    dxf = null;
     if (ctx.cancelled()) return null;
     if (!isFinite(model.box.x0)) throw new Error('표시할 수 있는 도형이 없습니다.' + (skipped.length ? ' (지원하지 않는 도형: ' + skipped.join(', ') + ')' : ''));
     // 도면 화면에는 자체 안내(.dxf-note)가 있고, 여기서는 'PDF로 저장' 확인에 쓰도록 표시 한계에도 적어 둔다.
@@ -564,5 +570,5 @@
     };
   }
 
-  window.HanDxf = { render: render };
+  window.HanDxf = { render: render, renderParsed: renderParsed };
 })();

@@ -155,6 +155,37 @@ await build({
 });
 rmSync(stub);
 
+// LibreDWG(웹어셈블리) — DWG 도면. GPL-3.0. DWG를 열 때만 불러오므로 index.html에는 넣지 않는다(render-dwg.js가 불러온다).
+const dwgEntry = join(out, '_dwg-entry.js');
+writeFileSync(dwgEntry, [
+  "export { LibreDwg, Dwg_File_Type } from '@mlightcad/libredwg-web';",
+  "export { default as ACI } from 'dxf-parser/dist/AutoCadColorIndex.js';", ''
+].join('\n'));
+await build({
+  entryPoints: [dwgEntry],
+  bundle: true,
+  format: 'iife',
+  globalName: 'HanLibreDwg',
+  platform: 'browser',
+  minify: true,
+  legalComments: 'inline',
+  nodePaths: [nm],
+  external: ['node:module'],          // 노드에서만 쓰는 갈래(브라우저에서는 실행되지 않는다)
+  define: { 'import.meta.url': '""' }, // 부품 위치는 create('libs')로 직접 알려 준다
+  outfile: join(out, 'libredwg.js'),
+  logLevel: 'warning'
+});
+rmSync(dwgEntry);
+copyFileSync(join(nm, '@mlightcad', 'libredwg-web', 'wasm', 'libredwg-web.wasm'), join(out, 'libredwg-web.wasm'));
+writeFileSync(join(out, 'LICENSE-libredwg.txt'), [
+  'LibreDWG (GNU LibreDWG) — Copyright (C) Free Software Foundation, Inc.',
+  '@mlightcad/libredwg-web — LibreDWG를 웹어셈블리로 만든 묶음.',
+  '라이선스: GNU General Public License v3.0 이상 (GPL-3.0-or-later)',
+  '전문: https://www.gnu.org/licenses/gpl-3.0.txt',
+  '소스: https://github.com/LibreDWG/libredwg , https://github.com/mlightcad/libredwg-web',
+  ''
+].join('\n'));
+
 // 라이선스 전문도 함께 넣는다.
 copyFileSync(join(pdf, 'LICENSE'), join(out, 'LICENSE-pdfjs.txt'));
 copyFileSync(join(nm, 'hwp.js', 'LICENSE'), join(out, 'LICENSE-hwpjs.txt'));
