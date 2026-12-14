@@ -23,6 +23,29 @@ copyFileSync(join(nm, 'xlsx', 'LICENSE'), join(out, 'LICENSE-sheetjs.txt'));
 copyFileSync(join(nm, 'dxf-parser', 'dist', 'dxf-parser.js'), join(out, 'dxf-parser.js'));
 copyFileSync(join(nm, 'dxf-parser', 'LICENSE'), join(out, 'LICENSE-dxf-parser.txt'));
 
+// 암호 걸린 HWPX 풀기용: aes-js(AES-CBC 복호) + fflate(압축 해제). 작아서 항상 함께 넣는다.
+const hwpxEntry = join(out, '_hwpx-entry.js');
+writeFileSync(hwpxEntry, [
+  "import aesjs from 'aes-js';",
+  "import { inflateSync } from 'fflate';",
+  "export { aesjs, inflateSync as inflate };", ''
+].join('\n'));
+await build({
+  entryPoints: [hwpxEntry],
+  bundle: true,
+  format: 'iife',
+  globalName: 'HanHwpxLib',
+  platform: 'browser',
+  minify: true,
+  legalComments: 'inline',
+  nodePaths: [nm],
+  outfile: join(out, 'hwpx-crypto-lib.js'),
+  logLevel: 'warning'
+});
+rmSync(hwpxEntry);
+copyFileSync(join(nm, 'aes-js', 'LICENSE.txt'), join(out, 'LICENSE-aes-js.txt'));
+copyFileSync(join(nm, 'fflate', 'LICENSE'), join(out, 'LICENSE-fflate.txt'));
+
 // PDF.js — 안드로이드 웹뷰가 .mjs의 MIME 형식을 모를 수 있어 .js 이름으로 둔다.
 const pdf = join(nm, 'pdfjs-dist');
 copyFileSync(join(pdf, 'legacy', 'build', 'pdf.min.mjs'), join(out, 'pdf.min.js'));

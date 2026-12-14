@@ -19,11 +19,24 @@
     if (startsWith(bytes, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])) {
       // HWP와 옛 엑셀(XLS)은 같은 그릇(OLE2 복합 파일)을 쓴다. 안에 든 스트림 이름으로 가른다.
       try {
-        var names = XLSX.CFB.read(bytes, { type: 'array' }).FullPaths.map(function (p) {
+        var cfb = XLSX.CFB.read(bytes, { type: 'array' });
+        var names = cfb.FullPaths.map(function (p) {
           return p.replace(/\/$/, '').split('/').pop().toLowerCase();
         });
         var has = function (n) { return names.indexOf(n) >= 0; };
-        if (has('fileheader')) return { kind: 'hwp' };
+        if (has('fileheader')) {
+          // FileHeader의 속성 플래그(36바이트째) bit1 = 암호, bit2 = 배포용 문서. 둘 다 못 연다.
+          var fh = null;
+          for (var k = 0; k < cfb.FileIndex.length; k++) {
+            if ((cfb.FileIndex[k].name || '').toLowerCase() === 'fileheader') { fh = cfb.FileIndex[k].content; break; }
+          }
+          if (fh && fh.length >= 40) {
+            var flags = fh[36] | (fh[37] << 8) | (fh[38] << 16) | (fh[39] << 24);
+            if (flags & 0x02) return { kind: 'unsupported', reason: '암호가 걸린 옛 한글(HWP) 문서는 지원하지 않습니다. 한글에서 암호를 푼 뒤 저장하거나, HWPX 형식으로 저장하면 암호를 넣고 볼 수 있습니다.' };
+            if (flags & 0x04) return { kind: 'unsupported', reason: '배포용으로 저장된 한글(HWP) 문서는 지원하지 않습니다.' };
+          }
+          return { kind: 'hwp' };
+        }
         if (has('workbook') || has('book')) return { kind: 'xlsx' };
         if (has('encryptedpackage')) return { kind: 'unsupported', reason: '암호가 걸린 오피스 문서는 열 수 없습니다.' };
         if (has('worddocument')) return { kind: 'unsupported', reason: '옛 워드(DOC) 파일은 아직 지원하지 않습니다. 워드에서 DOCX로 저장하면 열 수 있습니다.' };
@@ -37,7 +50,12 @@
         var hasSection = Object.keys(zip.files).some(function (n) {
           return /^Contents\/section\d+\.xml$/i.test(n);
         });
-        if (hasSection) return { kind: 'hwpx', zip: zip };
+        if (hasSection) {
+          // 암호 걸린 HWPX는 파일 목록은 그대로지만 내용이 암호화돼 있다. manifest.xml로 가려낸다.
+          var enc = false, man = zip.file('META-INF/manifest.xml');
+          if (man) { try { enc = /encryption-data/.test(await man.async('string')); } catch (e) {} }
+          return { kind: 'hwpx', zip: zip, encrypted: enc };
+        }
         if (zip.files['xl/workbook.xml'] || zip.files['xl/workbook.bin']) return { kind: 'xlsx', zip: zip };
         if (zip.files['word/document.xml']) return { kind: 'docx', zip: zip };
         if (zip.files['ppt/presentation.xml']) return { kind: 'pptx', zip: zip };

@@ -97,6 +97,19 @@
     <form method="dialog"><button type="submit">닫기</button></form>
   </dialog>
 
+  <dialog id="pw">
+    <form id="pw-form" method="dialog">
+      <h2>암호가 걸린 문서입니다</h2>
+      <p>이 문서를 열려면 암호를 입력해 주세요.</p>
+      <p id="pw-msg" class="pw-wrong" hidden>암호가 맞지 않습니다. 다시 입력해 주세요.</p>
+      <input id="pw-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="문서 암호" />
+      <div class="pw-buttons">
+        <button type="submit" class="wide">열기</button>
+        <button id="pw-cancel" type="button">취소</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="expired">
     <h2>광고 없이 쓴 2년이 지났습니다</h2>
     <p>그동안 고맙습니다. 화면 아래에 광고 한 줄이 다시 나옵니다. 문서 보기 기능은 그대로 모두 무료입니다.</p>
@@ -118,6 +131,8 @@
       <li>JSZip — MIT License (Stuart Knightley 외)</li>
       <li>dxf-parser — MIT License (GDS Storefront Estimating)</li>
       <li>LibreDWG (libredwg-web) — GNU GPL v3 (Free Software Foundation, mlightcad)</li>
+      <li>aes-js — MIT License (Richard Moore)</li>
+      <li>fflate — MIT License (Arjun Barrett)</li>
       <li>SheetJS Community Edition — Apache License 2.0 (SheetJS LLC)</li>
       <li>Capacitor — MIT License (Ionic)</li>
     </ul>
@@ -130,6 +145,8 @@
   <script src="limits.js"></script>
   <script src="textzoom.js"></script>
   <script src="detect.js"></script>
+  <script src="libs/hwpx-crypto-lib.js"></script>
+  <script src="hwpx-crypto.js"></script>
   <script src="libs/dxf-parser.js"></script>
   <script src="render-xlsx.js"></script>
   <script src="render-dxf.js"></script>

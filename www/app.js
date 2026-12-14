@@ -110,6 +110,47 @@
     viewerEl.appendChild(box);
   }
 
+  // ----- 암호 걸린 HWPX -----
+  // 암호를 묻고(틀리면 다시 묻고), 맞으면 푼 zip을 돌려준다. 취소하면 null.
+  function askPassword(wrong) {
+    return new Promise(function (resolve) {
+      var dlg = $('pw'), input = $('pw-input'), form = $('pw-form'), cancel = $('pw-cancel'), msg = $('pw-msg');
+      msg.hidden = !wrong;
+      input.value = '';
+      function finish(val) {
+        form.removeEventListener('submit', onOk);
+        cancel.removeEventListener('click', onCancel);
+        dlg.removeEventListener('cancel', onCancel);
+        if (dlg.open) dlg.close();
+        resolve(val);
+      }
+      function onOk(e) { e.preventDefault(); finish(input.value); }
+      function onCancel(e) { if (e) e.preventDefault(); finish(null); }
+      form.addEventListener('submit', onOk);
+      cancel.addEventListener('click', onCancel);
+      dlg.addEventListener('cancel', onCancel); // Esc·뒤로가기
+      closeDialogs();
+      dlg.showModal();
+      setTimeout(function () { input.focus(); }, 50);
+    });
+  }
+  async function unlockHwpx(zip, ctx) {
+    var wrong = false;
+    for (;;) {
+      var pw = await askPassword(wrong);
+      if (ctx.cancelled()) return null;
+      if (pw === null) return null;
+      setLoading(true, '암호 확인 중…');
+      await nextPaint();
+      try {
+        return await HanHwpxCrypto.decrypt(zip, pw);
+      } catch (e) {
+        if (e && e.message === 'WRONG_PASSWORD') { wrong = true; continue; }
+        throw e;
+      }
+    }
+  }
+
   // ----- 문서 안 찾기 -----
   var finder = new HanSearch.Finder(viewerEl);
   var findBar = $('findbar'), findInput = $('find-input'), findCount = $('find-count');
@@ -197,7 +238,15 @@
       if (ctx.cancelled()) return;
       var handle;
       if (fmt.kind === 'pdf') handle = await HanPdf.render(viewerEl, fmt.offset ? bytes.subarray(fmt.offset) : bytes, ctx);
-      else if (fmt.kind === 'hwpx') handle = await HanHwpx.render(viewerEl, fmt.zip, ctx);
+      else if (fmt.kind === 'hwpx') {
+        var hzip = fmt.zip;
+        if (fmt.encrypted) {
+          hzip = await unlockHwpx(fmt.zip, ctx);
+          if (ctx.cancelled()) return;
+          if (!hzip) { setLoading(false); showError('잠긴 문서입니다', '암호를 입력하면 볼 수 있습니다. 문서를 다시 열어 암호를 넣어 주세요.'); return; }
+        }
+        handle = await HanHwpx.render(viewerEl, hzip, ctx);
+      }
       else if (fmt.kind === 'hwp') handle = HanHwp.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'xlsx') handle = await HanXlsx.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'dxf') handle = await HanDxf.render(viewerEl, bytes, ctx);
