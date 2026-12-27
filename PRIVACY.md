@@ -1,6 +1,6 @@
 # 한리더 개인정보처리방침
 
-시행일: 2026년 12월 7일 (처음 2026년 12월 3일, 바뀐 내용은 맨 아래 '바뀐 기록')
+시행일: 2026년 12월 27일 (처음 2026년 12월 3일, 바뀐 내용은 맨 아래 '바뀐 기록')
 운영자: 바른기술 유한책임회사(JeongTech LLC) · https://jeongtech.kr
 
 한리더(HanReader, 앱 ID `kr.co.ddanggae.hanreader`)는 휴대폰에서 문서를 여는 뷰어입니다. 이 방침은 한리더가 어떤 정보를 어떻게 다루는지 설명합니다.
@@ -60,13 +60,21 @@
 
 정보를 다루는 방식이 바뀌면, 그 기능을 내놓기 **전에** 이 방침을 고치고 시행일과 바뀐 내용을 이 문서에 적습니다. 지난 판은 이 저장소의 변경 기록에서 볼 수 있습니다.
 
-## 10. 문의
+## 10. 웹판(han.jeongtech.kr)
+
+- 웹판은 같은 한리더를 브라우저(아이폰 사파리 등)에서 여는 것입니다. 앱판과 같이 **문서는 브라우저 안에서만 열리고 서버로 보내지지 않습니다.** 회원 가입·로그인·결제가 없습니다.
+- 웹판 파일은 Cloudflare(Cloudflare Pages)가 전달합니다. 페이지를 내려받을 때 Cloudflare가 서비스 운영과 보안을 위해 접속 기록(IP 주소, 브라우저 정보 등)을 처리할 수 있으며, 여기에는 [Cloudflare 개인정보처리방침](https://www.cloudflare.com/privacypolicy/)이 적용됩니다. 운영자는 웹판에 분석·추적 도구를 넣지 않습니다.
+- 글자 크기·화면 색·최근 문서 사본은 그 브라우저의 저장 공간에만 둡니다. 인터넷 없이 열리도록 한리더 화면·코드 파일을 브라우저에 저장해 둡니다(서비스 워커). 문서는 이 저장에 들어가지 않습니다.
+- 화면 아래 광고 한 줄은 운영자의 다른 서비스(디캐드) 소개이며, 광고를 보여 주려고 정보를 모으지 않습니다.
+
+## 11. 문의
 
 - 개인정보 보호책임자: 바른기술 유한책임회사 대표
 - 문의: [GitHub 이슈](https://github.com/domagim-ai/hanreader/issues) 또는 구글 플레이 스토어의 개발자 연락처
 
 ## 바뀐 기록
 
+- 2026-12-27: 웹판(han.jeongtech.kr) 항목 추가. 광고 지우기 기한 없음 규정 삭제.
 - 2026-12-11: 광고 지우기가 결제한 날부터 2년으로 바뀌어, 휴대폰 안에 결제한 날도 저장한다고 밝힘.
 - 2026-12-07: 운영자를 바른기술 유한책임회사로 정함. 광고 회사 광고를 넣지 않는다고 밝힘. 광고 지우기 결제(구글 플레이) 내용 추가.
 - 2026-12-03: 처음 만듦.
@@ -88,5 +96,6 @@ HanReader (app ID `kr.co.ddanggae.hanreader`) is a document viewer for Android.
 6. **Remove-ads purchase:** the ad line can be removed for 2 years with an in-app purchase (about US$1) that never renews automatically. Payment is handled by Google Play; we never receive card details. The app only asks Google Play whether and when the purchase was made and stores the result on the device. Order details Google provides to us (order number, country, amount) are used only for refunds, support and legally required records. Google's terms and [privacy policy](https://policies.google.com/privacy) also apply.
 7. **No third-party sharing or processors** by HanReader itself; purchases are processed by Google Play.
 8. **Children:** the app is not directed at children and collects no data from anyone.
+9. **Web version (han.jeongtech.kr):** the same viewer in a browser. Documents are opened in the browser and never uploaded. The site is served by Cloudflare Pages, which may process access logs (IP address, browser information) for operation and security under [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/). We add no analytics or tracking. Settings, recent-document copies and the app's own files (for offline use) stay in the browser's storage.
 9. **Changes:** if the way information is handled changes, this policy will be updated before that version is released. Past versions are kept in this repository's history.
 10. **Contact:** [GitHub Issues](https://github.com/domagim-ai/hanreader/issues) or the developer contact on Google Play.

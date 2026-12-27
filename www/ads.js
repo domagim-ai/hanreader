@@ -12,12 +12,23 @@
     }
   ];
 
+  // 웹판(han.jeongtech.kr)은 디캐드 광고를 보여 준다(대표 결정 2026-12-27). 웹판에는 결제가 없고 광고 줄이 늘 나온다.
+  var WEB_ADS = [
+    {
+      title: '무료 2D 캐드, 디캐드',
+      sub: 'decad.jeongtech.kr',
+      go: '보러 가기',
+      url: 'https://decad.jeongtech.kr/'
+    }
+  ];
+
   var bar = document.getElementById('adbar');
   if (!bar) return;
   var cap = window.Capacitor;
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
 
-  var ad = HOUSE_ADS[Math.floor(Math.random() * HOUSE_ADS.length)];
+  var ads = isNative ? HOUSE_ADS : WEB_ADS;
+  var ad = ads[Math.floor(Math.random() * ads.length)];
   bar.href = ad.url;
   // 앱(웹뷰)에서는 바깥 주소를 누르면 Capacitor가 휴대폰 브라우저로 넘긴다. PC 미리보기만 새 탭.
   if (!isNative) bar.target = '_blank';
@@ -53,7 +64,7 @@
   function paidUntil() { return paidAt() + PAID_DAYS * DAY; }
   function expired() { return bought() && Date.now() >= paidUntil(); } // 2년이 지났다(다시 고를 때)
   function removed() { return bought() && Date.now() < paidUntil(); }
-  function isFree() { return removed() || Date.now() < freeUntil(); }
+  function isFree() { return isNative && (removed() || Date.now() < freeUntil()); } // 웹판은 늘 광고 줄
   function refresh() { document.body.classList.toggle('no-ad', isFree()); }
   // 결제·구매 불러오기 결과를 기록한다. 기록은 이 기기 안에만 두고, 진짜 근거는 구글 플레이 구매 내역이다.
   function setRemoved(on, time) {
@@ -88,6 +99,7 @@
 
   // 메뉴에 보여 줄 한 줄
   function statusText() {
+    if (!isNative) return '';
     if (removed()) {
       return dateText(paidUntil()) + '까지 광고 없는 한리더입니다. 고맙습니다!';
     }

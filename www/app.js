@@ -21,6 +21,13 @@
   var STORE_LIVE = true;
   var STORE_URL = 'https://play.google.com/store/apps/details?id=kr.co.ddanggae.hanreader';
   if (STORE_LIVE) SHARE_URL = STORE_URL;
+  // 웹판(han.jeongtech.kr, 아이폰 사파리 등): 앱이 아닐 때. 알려 주기 주소는 웹판 주소, 평가·결제·화면 돌리기는 숨긴다.
+  var IS_WEB = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  var WEB_URL = 'https://han.jeongtech.kr/';
+  if (IS_WEB) {
+    SHARE_URL = WEB_URL;
+    SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 설치 없이 바로 여는 무료 뷰어 "한리더"예요. 아이폰은 사파리에서 열면 됩니다.';
+  }
   var ASK_AFTER_OPENS = 10; // 문서를 이만큼 연 사람에게 알려 주기·평가 부탁 카드를 한 번 보여 준다
 
   function clampIndex(i, arr, fallback) {
@@ -620,8 +627,8 @@
       toast('PDF로 저장할 수 없습니다: ' + ((e && e.message) || e)); // 보던 문서는 그대로 둔다
     }
   }
-  $('m-rate').hidden = $('ask-rate').hidden = !STORE_LIVE;
-  if (!STORE_LIVE) $('ask-text').textContent = '한리더가 편하셨나요? 카톡 문서를 못 여는 분께 알려 주시면 큰 힘이 됩니다.';
+  $('m-rate').hidden = $('ask-rate').hidden = !STORE_LIVE || IS_WEB;
+  if (!STORE_LIVE || IS_WEB) $('ask-text').textContent = '한리더가 편하셨나요? 카톡 문서를 못 여는 분께 알려 주시면 큰 힘이 됩니다.';
   $('m-rate').addEventListener('click', rateApp);
   $('ask-tell').addEventListener('click', function () { askDone(); tellFriends(); });
   $('ask-rate').addEventListener('click', function () { askDone(); rateApp(); });
@@ -661,6 +668,28 @@
       toast('이 기기에서는 화면을 돌릴 수 없습니다');
     }
   });
+
+  // ----- 웹판 -----
+  if (IS_WEB) {
+    $('btn-rotate').hidden = true;  // 브라우저는 화면 방향을 고정하지 못한다
+    $('w-bonus').hidden = true;     // 웹판은 광고 줄이 늘 나온다(ads.js). 알려 주기 보상이 없다
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (ios || android) $('web-guide').hidden = false;
+    $('guide-ios').hidden = !ios;
+    $('guide-android').hidden = !android;
+    $('guide-play').href = STORE_URL;
+    if (ios && standalone) { // 홈 화면에서 연 경우: '홈 화면에 추가' 안내는 빼고 여는 순서만
+      var tip = document.querySelector('#guide-ios .small');
+      if (tip) tip.hidden = true;
+    }
+    // 인터넷 없이도 열리게(https에서만 동작). 문서는 저장하지 않고 한리더 화면·코드만 저장한다(sw.js).
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  }
 
   // 개발용: 같은 서버의 문서를 주소로 열어 본다(예: ?src=/samples/a.hwpx). 앱에서는 쓰이지 않는다.
   if (!isNative) {

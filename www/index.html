@@ -6,6 +6,13 @@
   <meta name="color-scheme" content="light dark">
   <title>한리더</title>
   <link rel="stylesheet" href="style.css">
+  <!-- 웹판(han.jeongtech.kr)용: 홈 화면에 추가. 안드로이드 앱에서는 쓰이지 않는다 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="한리더">
+  <meta name="description" content="카톡으로 받은 한글(HWP·HWPX)·PDF·엑셀·워드 문서를 설치 없이 바로 여는 무료 뷰어. 문서는 기기 밖으로 나가지 않습니다.">
 </head>
 <body>
   <header id="toolbar">
@@ -32,6 +39,18 @@
       <p>TXT · PDF · HWPX · HWP · 워드 · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
       <p class="muted">문서는 이 기기 안에서만 처리되며 어디로도 전송되지 않습니다.</p>
       <button id="btn-open2" type="button">파일 열기</button>
+      <div id="web-guide" class="web-guide" hidden>
+        <div id="guide-ios" hidden>
+          <h2>아이폰에서 카톡 문서 열기</h2>
+          <ol>
+            <li>카카오톡에서 문서를 누르고 공유 단추(⬆)를 누릅니다.</li>
+            <li><b>파일에 저장</b>을 고릅니다.</li>
+            <li>이 화면에서 <b>파일 열기</b>를 누르고 저장한 문서를 고릅니다.</li>
+          </ol>
+          <p class="muted small">사파리 아래 공유 단추(⬆) → <b>홈 화면에 추가</b>를 하면 앱처럼 아이콘으로 열리고, 인터넷이 없어도 열립니다.</p>
+        </div>
+        <p id="guide-android" class="muted small" hidden>안드로이드 휴대폰이라면 <a id="guide-play" href="#">한리더 앱</a>이 더 편합니다. 카톡에서 문서를 누르면 바로 열립니다.</p>
+      </div>
       <div id="ask-card" class="ask-card" hidden>
         <p id="ask-text">사용해 주셔서 감사합니다. 편리하셨다면 평가를 남겨 주세요. 카톡 문서를 못 여는 분께 알려 주시면 더 큰 힘이 됩니다.</p>
         <div class="row">
@@ -46,7 +65,7 @@
         <p class="muted small">최근 문서는 이 휴대폰 안에만 보관됩니다. <button type="button" class="link recent-clear">목록 지우기</button></p>
       </div>
       <button id="btn-tell2" type="button" class="link tell">한리더를 친구에게 알려 주기</button>
-      <p class="muted small">3번 알려 주시면 광고 없이 한 달 더 쓰실 수 있습니다.</p>
+      <p id="w-bonus" class="muted small">3번 알려 주시면 광고 없이 한 달 더 쓰실 수 있습니다.</p>
       <p id="w-noad-row" class="muted small" hidden>또는 <button id="w-noad" type="button" class="link">2년 동안 광고 없이 쓰기</button></p>
     </section>
   </main>

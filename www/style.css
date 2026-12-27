@@ -90,6 +90,10 @@ html.dark #btn-open, html.dark #btn-open2, html.dark #btn-pick { color: #10233f 
 #welcome .recent-box { max-width: 480px; margin: 28px auto 0; text-align: left; }
 #welcome .recent-box h2 { font-size: 15px; color: var(--muted); margin: 0 0 6px; }
 #welcome .tell { margin-top: 24px; }
+/* 웹판 안내(아이폰에서 카톡 문서 여는 순서) */
+#welcome .web-guide { max-width: 480px; margin: 24px auto 0; text-align: left; }
+#welcome .web-guide h2 { font-size: 15px; margin: 0 0 6px; }
+#welcome .web-guide ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.6; }
 .small { font-size: 12px; }
 /* 글자처럼 보이는 단추 */
 button.link, #welcome button.link, dialog button.link {

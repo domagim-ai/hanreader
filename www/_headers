@@ -1,0 +1,9 @@
+# Cloudflare Pages 응답 머리글(웹판 han.jeongtech.kr). 안드로이드 앱에서는 쓰이지 않는다.
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

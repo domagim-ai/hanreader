@@ -14,6 +14,15 @@
 
 > 시험판입니다. v0.1.2부터는 같은 키로 서명되어 새 판이 이전 판 위에 그대로 덮어 설치됩니다. v0.1.1을 쓰고 있었다면 한 번만 지우고 설치해 주세요.
 
+## 웹판 (아이폰·PC)
+
+https://han.jeongtech.kr — 같은 코드(`www/`)를 브라우저에서 엽니다. 설치 없이 아이폰 사파리에서 쓰고, `공유 → 홈 화면에 추가`로 앱처럼 쓸 수 있습니다(인터넷 없이도 열림, `www/sw.js`).
+
+- 앱이 아니면(`IS_WEB`) 결제·평가·화면 돌리기를 숨기고, 알려 주기 주소를 웹판 주소로 바꾸며, 첫 화면에 아이폰에서 카톡 문서를 여는 순서를 보여 줍니다.
+- 광고 줄은 디캐드(decad.jeongtech.kr) 소개 한 줄이 늘 나옵니다(`www/ads.js`의 `WEB_ADS`). 결제는 없습니다.
+- 아이폰에서는 카카오톡 '연결 프로그램'에 나타나지 않습니다. 카톡에서 `파일에 저장`한 뒤 웹판에서 엽니다.
+- 배포: Cloudflare Pages가 main을 받아 `npm ci && npm run libs`로 빌드하고 `www`를 올립니다(환경 변수 `NODE_VERSION=22`). 응답 머리글은 `www/_headers`.
+
 ## 지원 형식
 
 | 형식 | 방식 | 상태 |
@@ -76,6 +85,8 @@ www/
   render-pptx.js  파워포인트(PPTX)
   render-docx.js  워드(DOCX)
   search.js       문서 안 찾기
+  sw.js           웹판 서비스 워커(인터넷 없이 열기). 앱에서는 등록하지 않음
+  manifest.webmanifest, icons/, _headers   웹판(홈 화면에 추가, Cloudflare 머리글)
 scripts/
   copy-libs.mjs       라이브러리를 www/libs로 복사·묶음
   patch-manifest.mjs  AndroidManifest.xml 인텐트 필터, 버전
