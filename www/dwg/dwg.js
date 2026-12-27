@@ -1,4 +1,4 @@
-// 원본: domagim-ai/decad 저장소 js/dwg.js (커밋 e230aed, 2026-12-27) — 디캐드(DeCAD)의 DWG 2000 읽기 부품.
+// 원본: domagim-ai/decad 저장소 js/dwg.js (커밋 74c4b9c, 2026-12-27) — 디캐드(DeCAD)의 DWG 2000 읽기 부품.
 // 바른기술 유한책임회사가 공개 DWG 구조 설명 문서를 보고 새로 짠 코드이며, 한리더에서는 한리더 라이선스(MIT)로 함께 배포한다.
 // 고칠 때는 디캐드 쪽 원본을 고친 뒤 이 파일을 다시 복사한다(이 파일만 따로 고치지 않는다).
 
@@ -19,7 +19,7 @@
   const TOP = new Set([1, 3, 7, 8, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1F, 0x20, 0x23, 0x24, 0x2C, 0x2D, 0x4D, 0x4E]);
   const LIMIT = 2000000;   // 한 객체 안의 점·마디 수 상한 (깨진 파일에서 끝없이 도는 것을 막는다)
 
-  function dwgToDXF(input) {
+  function dwgToDXF(input, opt) {
     const u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
     const ver = String.fromCharCode(...u8.subarray(0, 6));
     if (/^(MC0\.0|AC\d\.\d)/.test(ver)) throw new Error('아주 오래된 판(R2.6 이전)의 DWG라 읽지 못합니다. 캐드에서 2000 판 DWG나 DXF로 저장한 뒤 여세요.');
@@ -199,14 +199,14 @@
     { const used = new Set(); for (const b of blocks.values()) { let n = b.name, k = 0; while (used.has(n.toUpperCase())) n = b.name + (++k); used.add(n.toUpperCase()); b.name = n; } }
 
     // ---- 머리말 변수: 선 종류 축척과 현재 도면층 ----
-    let ltscale = null, clayer = null, insunits = null;
+    let ltscale = null, clayer = null, insunits = null; const marks = {};   // marks: 머리말 변수의 비트 자리 [시작, 끝] (저장할 때 그 자리만 바꿔 끼운다)
     try {
       const r = reader((secs[0].at + 20) * 8);
       for (let i = 0; i < 4; i++) r.bd(); for (let i = 0; i < 4; i++) r.tv(); r.bl(); r.bl(); r.h();
       for (let i = 0; i < 20; i++) r.b(); for (let i = 0; i < 27; i++) r.bs();
-      const v = r.bd(); if (v > 0 && v < 1e9) ltscale = v;
-      for (let i = 0; i < 20; i++) r.bd(); r.tv(); for (let i = 0; i < 8; i++) r.bl(); r.bs(); r.h();
-      const l = layers.get(r.h().v); if (ltscale != null && l) clayer = l.name;
+      let p0 = r.pos; const v = r.bd(); if (v > 0 && v < 1e9) { ltscale = v; marks.ltscale = [p0, r.pos]; }
+      for (let i = 0; i < 20; i++) r.bd(); r.tv(); for (let i = 0; i < 8; i++) r.bl(); r.bs(); p0 = r.pos; marks.seed = r.h().v; marks.handseed = [p0, r.pos];
+      p0 = r.pos; const l = layers.get(r.h().v); if (ltscale != null && l) { clayer = l.name; marks.clayer = [p0, r.pos]; }
       // 단위($INSUNITS)는 한참 뒤에 있다. 중간의 표 관리 객체 번호가 맞는 종류를 가리킬 때만 믿는다
       if (clayer != null) {
         const type = () => { const o = open(r.h().v); return o ? o.type : -1; };
@@ -221,10 +221,12 @@
         if (ctl.length === 9) {
           // 뷰포트 객체 머리 관리, 사전 3개, 문자 쌓기 2개, 하이퍼링크 기준·출력 스타일 이름, 사전 3개, 묶음 깃발 다음이 단위다
           r.h(); r.h(); r.h(); r.h(); r.bs(); r.bs(); r.tv(); r.tv(); r.h(); r.h(); r.h(); r.bl();
-          const u = r.bs(); if (u >= 0 && u <= 24) insunits = u;
+          p0 = r.pos; const u = r.bs(); if (u >= 0 && u <= 24) { insunits = u; marks.insunits = [p0, r.pos]; }
         }
       }
     } catch (e) { /* 못 읽으면 기본값 */ }
+
+    if (opt && opt.internals) return { u8, reader, ref, secs, where, open, marks, layers, blocks, ltypes, styles };
 
     // ---- 객체 ----
     const seen = new Set();
