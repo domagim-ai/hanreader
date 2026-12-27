@@ -208,6 +208,7 @@
       else if (fmt.kind === 'hwp') handle = HanHwp.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'xlsx') handle = await HanXlsx.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'dxf') handle = await HanDxf.render(viewerEl, bytes, ctx);
+      else if (fmt.kind === 'dwg') handle = await HanDwg.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'pptx') handle = await HanPptx.render(viewerEl, fmt.zip, ctx);
       else if (fmt.kind === 'docx') handle = await HanDocx.render(viewerEl, fmt.zip, ctx);
       else if (fmt.kind === 'txt' && /\.csv$/i.test(name || '') && !HanTxt.looksBinary(bytes)) {
@@ -242,7 +243,7 @@
   // 렌더러가 그리지 못한 요소가 있으면 문서 맨 위에 안내 줄을 띄운다(limits.js).
   // 도면(DXF)은 자체 안내가 있어 줄은 띄우지 않고, 'PDF로 저장' 확인에만 쓴다.
   function showLimits(kind) {
-    if (!HanLimits.any() || kind === 'dxf') return;
+    if (!HanLimits.any() || kind === 'dxf' || kind === 'dwg') return;
     var bar = document.createElement('div');
     bar.className = 'limits-bar';
     bar.setAttribute('role', 'note');
@@ -351,7 +352,7 @@
     maybeAsk();
   }
 
-  var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', pptx: 'PPT', docx: '워드', txt: 'TXT' };
+  var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', dwg: 'DWG', pptx: 'PPT', docx: '워드', txt: 'TXT' };
   function sizeText(n) {
     if (n < 1024) return n + 'B';
     if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';

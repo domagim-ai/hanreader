@@ -36,7 +36,7 @@
   <main id="viewer">
     <section id="welcome">
       <h1>한리더</h1>
-      <p>TXT · PDF · HWPX · HWP · 워드 · 엑셀 · 파워포인트 문서와 DXF 도면을 엽니다.</p>
+      <p>TXT · PDF · HWPX · HWP · 워드 · 엑셀 · 파워포인트 문서와 DWG(2000 판)·DXF 도면을 엽니다.</p>
       <p class="muted">문서는 이 기기 안에서만 처리되며 어디로도 전송되지 않습니다.</p>
       <button id="btn-open2" type="button">파일 열기</button>
       <div id="web-guide" class="web-guide" hidden>
@@ -85,7 +85,7 @@
     </div>
   </div>
   <input id="file-input" type="file" hidden
-         accept=".txt,.pdf,.hwp,.hwpx,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
+         accept=".txt,.pdf,.hwp,.hwpx,.docx,.dwg,image/vnd.dwg,application/acad,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.dxf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/vnd.dxf,application/dxf,.xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/pdf,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream">
 
   <dialog id="recent">
     <h2>문서 열기</h2>
@@ -151,6 +151,9 @@
   <script src="libs/dxf-parser.js"></script>
   <script src="render-xlsx.js"></script>
   <script src="render-dxf.js"></script>
+  <script src="dwg/bridge.js"></script>
+  <script src="dwg/dwg.js"></script>
+  <script src="render-dwg.js"></script>
   <script src="render-pptx.js"></script>
   <script src="render-docx.js"></script>
   <script src="search.js"></script>

@@ -1,6 +1,6 @@
 # 한리더 (HanReader)
 
-안드로이드 휴대폰에서 **TXT · PDF · HWPX · HWP · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX)** 문서와 **DXF 도면**를 여는 가벼운 무료 뷰어입니다.
+안드로이드 휴대폰에서 **TXT · PDF · HWPX · HWP · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX)** 문서와 **DWG(2000 판)·DXF 도면**을 여는 가벼운 무료 뷰어입니다.
 
 - **문서는 기기 밖으로 나가지 않습니다.** 모든 처리는 휴대폰 안에서 이루어지고, 인터넷이 없어도 동작합니다.
 - 카카오톡·내 파일·메일에서 문서를 누르면 **연결 프로그램** 목록에 나타납니다.
@@ -34,7 +34,8 @@ https://han.jeongtech.kr — 같은 코드(`www/`)를 브라우저에서 엽니�
 | XLSX · XLS · CSV | SheetJS로 읽어 시트별 표로 표시. 시트 탭, 병합 셀, 숨김 행·열 반영 | 지원 (값 위주. 셀 색·테두리·차트·그림은 표시 안 함, 암호 걸린 파일 제외) |
 | DOCX | word/document.xml을 읽어 문단·표·그림·번호 매기기를 화면 폭에 맞게 다시 배치 | 지원 (원본 쪽 모양 그대로는 아님, 옛 DOC 제외) |
 | PPTX | 슬라이드 XML을 읽어 도형·글상자·그림·표를 제자리에 배치하고 화면 폭에 맞춤 | 기본 지원 (차트·스마트아트·애니메이션·동영상은 표시 안 함, 옛 PPT 제외) |
-| DXF | dxf-parser로 읽어 캔버스에 표시. 확대·이동, 레이어 켜고 끄기 | 보기 전용 (해치·지시선은 표시 안 함, 글꼴은 기본 글꼴로 대체, DWG·이진 DXF 제외) |
+| DXF | dxf-parser로 읽어 캔버스에 표시. 확대·이동, 레이어 켜고 끄기 | 보기 전용 (해치·지시선은 표시 안 함, 글꼴은 기본 글꼴로 대체, 이진 DXF 제외) |
+| DWG | 디캐드(DeCAD)의 DWG 읽기 부품(`www/dwg/dwg.js`)으로 DXF 글자로 바꾼 뒤 DXF 화면에 표시. 한글 코드 페이지 자동 판정 | 캐드 2000~2002 판(AC1015)만. 다른 판은 "2000 판으로 저장해 달라"고 안내. 30MB까지, 해치·지시선 등은 DXF와 같이 표시 안 함 |
 
 ## 화면
 
@@ -82,6 +83,9 @@ www/
   render-hwp.js   HWP
   render-xlsx.js  엑셀(XLSX·XLS·CSV)
   render-dxf.js   DXF 도면
+  render-dwg.js   DWG 도면(dwg/dwg.js로 DXF 글자로 바꿔 DXF 화면에 넘김)
+  dwg/dwg.js      디캐드 저장소(domagim-ai/decad) js/dwg.js 사본. 고칠 때는 디캐드 쪽을 고치고 다시 복사
+  dwg/bridge.js   dwg.js가 쓰는 전역 자리(SC) 마련
   render-pptx.js  파워포인트(PPTX)
   render-docx.js  워드(DOCX)
   search.js       문서 안 찾기

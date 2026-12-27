@@ -295,7 +295,11 @@
   async function render(container, bytes, ctx) {
     ctx.status('도면 읽는 중…');
     await pause();
-    var text = HanTxt.decodeText(bytes);
+    return renderText(container, HanTxt.decodeText(bytes), ctx);
+  }
+
+  // DXF 글자를 받아 그린다. DWG(render-dwg.js)는 DWG를 DXF 글자로 바꾼 뒤 여기로 넘긴다.
+  async function renderText(container, text, ctx) {
     var lib = window.DxfParser, Parser = lib && (lib.DxfParser || lib.default || lib);
     var dxf;
     try { dxf = new Parser().parseSync(text); }
@@ -564,5 +568,5 @@
     };
   }
 
-  window.HanDxf = { render: render };
+  window.HanDxf = { render: render, renderText: renderText };
 })();
