@@ -41,7 +41,7 @@
 
 ## 6. 광고 지우기 결제
 
-광고 줄은 앱 안 결제(미화 1달러 상당)로 결제한 날부터 2년 동안 없앨 수 있습니다. 자동으로 다시 결제되지 않습니다(2027년 1월 15일 전에 산 구매는 기한 없음).
+광고 줄은 앱 안 결제(미화 1달러 상당)로 결제한 날부터 2년 동안 없앨 수 있습니다. 자동으로 다시 결제되지 않습니다.
 
 - 결제는 **구글 플레이 결제**로 이루어집니다. 카드 번호 등 결제 정보는 구글이 처리하며 한리더와 운영자는 받지 않습니다.
 - 한리더는 구글 플레이에 "광고 지우기를 샀는지, 언제 샀는지"만 물어보고, 그 결과를 휴대폰 안에 저장해 광고 줄을 숨깁니다. 앱을 다시 설치해도 같은 구글 계정이면 다시 확인해 광고가 없어집니다.
@@ -85,7 +85,7 @@ HanReader (app ID `kr.co.ddanggae.hanreader`) is a document viewer for Android.
 3. **Stored only on your device:** copies of recently opened documents (up to 12 files / 150 MB), display settings (font size, dark mode), and simple counters (first-run date, number of documents opened, number of completed shares, ad-free period, whether the review prompt was dismissed). None of this leaves the device. Remove it with "Clear list", by clearing the app's data, or by uninstalling.
 4. **Sharing:** "Send" and "Tell a friend" open Android's share sheet. Content goes only to the app you choose there. HanReader does not record recipients; it only counts completed shares on the device to calculate the ad-free period.
 5. **Ads:** a single line at the bottom promotes the operator's own websites. No ad networks are used. The line is plain text built into the app and collects nothing. Tapping it opens the website in your browser, where that site's policy applies.
-6. **Remove-ads purchase:** the ad line can be removed for 2 years with an in-app purchase (about US$1) that never renews automatically (purchases before 15 January 2027 have no time limit). Payment is handled by Google Play; we never receive card details. The app only asks Google Play whether and when the purchase was made and stores the result on the device. Order details Google provides to us (order number, country, amount) are used only for refunds, support and legally required records. Google's terms and [privacy policy](https://policies.google.com/privacy) also apply.
+6. **Remove-ads purchase:** the ad line can be removed for 2 years with an in-app purchase (about US$1) that never renews automatically. Payment is handled by Google Play; we never receive card details. The app only asks Google Play whether and when the purchase was made and stores the result on the device. Order details Google provides to us (order number, country, amount) are used only for refunds, support and legally required records. Google's terms and [privacy policy](https://policies.google.com/privacy) also apply.
 7. **No third-party sharing or processors** by HanReader itself; purchases are processed by Google Play.
 8. **Children:** the app is not directed at children and collects no data from anyone.
 9. **Changes:** if the way information is handled changes, this policy will be updated before that version is released. Past versions are kept in this repository's history.

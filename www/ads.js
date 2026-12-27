@@ -40,12 +40,17 @@
 
   // ----- 광고 줄 없애기 결제(HanBillingPlugin) -----
   // 한 번 결제하면 결제한 날부터 2년 동안 광고 줄이 없다. 2년이 지나면 광고 줄이 돌아오고, 다시 살지 광고와 함께 쓸지 고른다
-  // (자동 청구 없음, 대표 결정 2026-12-11). "한 번 사면 평생"으로 팔던 때(약관이 바뀌는 2027-01-15 전)에 산 구매는 평생 그대로 둔다.
-  var PAID_DAYS = 730, LIFETIME_BEFORE = Date.UTC(2027, 0, 14, 15); // 2027-01-15 0시(한국 시각)
-  function paidAt() { return num('adPaidAt'); } // 결제 시각(구글 플레이 구매 내역에서 받음). 모르면 0
-  function lifetime() { var t = paidAt(); return !t || t < LIFETIME_BEFORE; } // 시각을 아직 못 받았으면 끊지 않는다
-  function paidUntil() { return lifetime() ? Infinity : paidAt() + PAID_DAYS * DAY; }
+  // (자동 청구 없음, 대표 결정 2026-12-11). 기한 없는 구매는 없다(2026-12-27 대표 결정으로 '평생' 규정 삭제).
+  var PAID_DAYS = 730;
   function bought() { return localStorage.getItem('adRemoved') === '1'; }
+  // 결제 시각(구글 플레이 구매 내역에서 받음). 시각을 모르는 구매는 처음 확인한 때를 결제 시각으로 적는다
+  // (0으로 두면 기한이 없어지거나 곧바로 끝나 버린다).
+  function paidAt() {
+    var t = num('adPaidAt');
+    if (!t && bought()) { t = Date.now(); localStorage.setItem('adPaidAt', String(t)); }
+    return t;
+  }
+  function paidUntil() { return paidAt() + PAID_DAYS * DAY; }
   function expired() { return bought() && Date.now() >= paidUntil(); } // 2년이 지났다(다시 고를 때)
   function removed() { return bought() && Date.now() < paidUntil(); }
   function isFree() { return removed() || Date.now() < freeUntil(); }
@@ -55,6 +60,7 @@
     if (on) {
       localStorage.setItem('adRemoved', '1');
       if (time) localStorage.setItem('adPaidAt', String(time));
+      else if (!num('adPaidAt')) localStorage.setItem('adPaidAt', String(Date.now()));
     } else {
       localStorage.removeItem('adRemoved');
       localStorage.removeItem('adPaidAt');
@@ -83,8 +89,7 @@
   // 메뉴에 보여 줄 한 줄
   function statusText() {
     if (removed()) {
-      return lifetime() ? '광고 없는 한리더를 쓰고 계십니다. 고맙습니다!'
-        : dateText(paidUntil()) + '까지 광고 없는 한리더입니다. 고맙습니다!';
+      return dateText(paidUntil()) + '까지 광고 없는 한리더입니다. 고맙습니다!';
     }
     var left = SHARES_PER_BONUS - num('shareCount');
     var more = '친구에게 ' + left + '번 더 알려 주시면 광고 없이 한 달 더.';

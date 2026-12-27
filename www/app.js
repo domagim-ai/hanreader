@@ -513,7 +513,7 @@
   // ----- 광고 지우기(1달러, 결제한 날부터 2년) — 구글 플레이 결제(HanBillingPlugin) -----
   // 앱(플레이 스토어 판)에서만 보인다. 상품을 콘솔에 아직 안 만들었거나 연결이 안 되면 단추를 숨긴다.
   // 2년이 지나면 광고 줄이 돌아오고 안내 창(#expired)이 한 번 뜬다: 다시 사거나, 광고 한 줄과 함께 계속 쓴다.
-  // 자동 청구는 없다. 기한 계산과 "2027-01-15 전에 산 구매는 평생" 규칙은 ads.js에 있다.
+  // 자동 청구는 없다. 기한 계산은 ads.js에 있다.
   var billing = isNative && cap.Plugins && cap.Plugins.HanBilling;
   var noAdPrice = null; // 한 번 가져온 가격(예: ₩1,400)
   async function loadNoAdPrice() {
