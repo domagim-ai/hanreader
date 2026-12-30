@@ -4,6 +4,7 @@
 (function () {
   var MAX_DEPTH = 12;        // 블록 안의 블록을 따라 들어가는 한도
   var MAX_POINTS = 4000000;  // 폰 메모리를 지키기 위한 점 개수 한도
+  var SAMPLE_CAP = 100000;   // 본 도면 범위를 가릴 때 쓰는 점 표본 수
   var UNSUPPORTED = ['HATCH', 'LEADER', 'MULTILEADER', 'MLEADER', 'MLINE', 'IMAGE', 'WIPEOUT', 'ACAD_TABLE',
     'REGION', '3DSOLID', 'TRACE', 'RAY', 'XLINE', 'HELIX', 'TOLERANCE', 'SHAPE', 'MESH', 'OLE2FRAME'];
 
@@ -45,6 +46,8 @@
     var blocks = dxf.blocks || {};
     var buckets = {}, order = [], texts = [], points = 0, truncated = false;
     var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    // 본 도면 범위(mainBox)를 가리려고 그리는 점의 표본을 모은다. 점이 많으면 간격을 두 배씩 늘려 SAMPLE_CAP~2배 안에 둔다.
+    var sxs = [], sys = [], stride = 1, tick = 0;
     var origin = firstPoint(dxf.entities || []);
     var ox = origin[0], oy = origin[1];
 
@@ -77,6 +80,12 @@
     function grow(x, y) {
       if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x;
       if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y;
+      if (++tick < stride) return;
+      tick = 0; sxs.push(x); sys.push(y);
+      if (sxs.length >= 2 * SAMPLE_CAP) {
+        for (var i = 0, j = 0; i < sxs.length; i += 2, j++) { sxs[j] = sxs[i]; sys[j] = sys[i]; }
+        sxs.length = sys.length = j; stride *= 2;
+      }
     }
     // pts: [x0,y0,x1,y1,...] (도면 좌표). 변환 후 기준점을 빼서 넣는다(큰 좌표에서 떨림 방지).
     function addPath(path, pts, closed, m) {
@@ -263,7 +272,27 @@
       var l = layers[n] || {};
       return { name: n, color: layerColor(n), on: l.visible !== false && !l.frozen, used: !!used[n] };
     });
-    return { buckets: order, texts: texts, box: box, layers: layerList, truncated: truncated };
+    var mx = mainRange(sxs), my = mainRange(sys);
+    var main = { x0: mx ? mx[0] : box.x0, x1: mx ? mx[1] : box.x1, y0: my ? my[0] : box.y0, y1: my ? my[1] : box.y1 };
+    var strays = (mx ? mx[2] : 0) + (my ? my[2] : 0);
+    return { buckets: order, texts: texts, box: box, main: main, strays: strays > 0, layers: layerList, truncated: truncated };
+  }
+
+  // 한 축의 표본에서 본 도면 범위를 고른다. 측량·지형 도면에는 원점(0,0)이나 수백 km 밖에 선 몇 개가 흩어져 있는 일이 흔해,
+  // 모두 담아 맞추면 본 도면이 점처럼 작아진다. 양 끝 2% 안에서 본 도면 폭(가운데 96%)보다 큰 빈틈이 있으면 그 바깥을 뺀다.
+  // 도면틀처럼 본 도면에 붙어 있는 선은 빈틈이 작아 그대로 남는다. 반환: [최소, 최대, 뺀 표본 수] 또는 null(뺄 것 없음)
+  function mainRange(vals) {
+    var n = vals.length;
+    if (n < 50) return null;
+    var v = Float64Array.from(vals).sort();
+    var t = Math.floor(n * 0.02);
+    var span = v[n - 1 - t] - v[t];
+    if (!(span > 0)) return null;
+    var lo = 0, hi = n - 1, k;
+    for (k = 1; k <= t; k++) if (v[k] - v[k - 1] > span) lo = k;
+    for (k = n - 1; k >= n - t; k--) if (v[k] - v[k - 1] > span) hi = k - 1;
+    var cut = lo + (n - 1 - hi);
+    return cut ? [v[lo], v[hi], cut] : null;
   }
 
   // ----- 색: 화면 바탕(밝음/어두움)에 맞춰 잘 보이게 바꾼다 -----
@@ -333,14 +362,19 @@
     model.layers.forEach(function (l) { visible[l.name] = l.on; });
 
     var W = 1, H = 1, dpr = 1;
-    var view = { s: 1, cx: 0, cy: 0 }, fitScale = 1;
+    var view = { s: 1, cx: 0, cy: 0 }, fitScale = 1, minScale = 1 / 50;
     var drawn = null, lastMs = 0, raf = 0, settle = 0, disposed = false;
     var found = [], hit = null;
 
+    // 전체 보기: 멀리 흩어진 소수 도형은 빼고 본 도면(model.main)에 맞춘다. 흩어진 도형까지 볼 수 있게 축소 한도는 모든 도형 기준.
+    function scaleFor(b) {
+      var k = Math.min(W / Math.max(b.x1 - b.x0, 1e-9), H / Math.max(b.y1 - b.y0, 1e-9)) * 0.92;
+      return isFinite(k) && k > 0 ? k : 1;
+    }
     function fit() {
-      var b = model.box, w = Math.max(b.x1 - b.x0, 1e-9), h = Math.max(b.y1 - b.y0, 1e-9);
-      fitScale = Math.min(W / w, H / h) * 0.92;
-      if (!isFinite(fitScale) || fitScale <= 0) fitScale = 1;
+      var b = model.main;
+      fitScale = scaleFor(b);
+      minScale = Math.min(fitScale, scaleFor(model.box)) / 50;
       view.s = fitScale; view.cx = (b.x0 + b.x1) / 2; view.cy = (b.y0 + b.y1) / 2;
     }
     function resize() {
@@ -427,7 +461,7 @@
       settle = setTimeout(requestDraw, 160);
     }
     function zoomAt(px, py, k) {
-      var s2 = Math.max(fitScale / 50, Math.min(fitScale * 20000, view.s * k));
+      var s2 = Math.max(minScale, Math.min(fitScale * 20000, view.s * k));
       var wx = view.cx + (px - W / 2) / view.s, wy = view.cy - (py - H / 2) / view.s;
       view.s = s2;
       view.cx = wx - (px - W / 2) / s2; view.cy = wy + (py - H / 2) / s2;
@@ -523,6 +557,7 @@
     var notes = [];
     if (skipped.length) notes.push('표시하지 않은 도형: ' + skipped.join(', '));
     if (model.truncated) notes.push('도면이 너무 커서 일부만 표시했습니다.');
+    if (model.strays) notes.push('본 도면에서 멀리 떨어진 도형이 있어 전체 보기는 본 도면에 맞췄습니다(축소하면 보입니다)');
     if (notes.length) {
       var note = document.createElement('div'); note.className = 'dxf-note';
       note.textContent = notes.join(' · ');
