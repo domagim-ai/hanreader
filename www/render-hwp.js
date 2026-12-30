@@ -64,6 +64,33 @@
     return { zoomable: false };
   }
 
+  // 표·그림이 종이 폭보다 넓으면(용지는 세로인데 표는 가로 용지 폭으로 만든 문서, 휴대폰 글꼴이 원본보다 넓은 경우 등)
+  // 흰 종이 밖 바탕 위로 삐져나가 어두운 화면에서는 보이지도 않는다. 세로와 마찬가지로 종이를 내용 폭만큼 넓힌다.
+  function widenSheets(sheets) {
+    for (var i = 0; i < sheets.length; i++) {
+      var sh = sheets[i];
+      if (sh.classList.contains('hwpjs-observer')) continue;
+      var cs = getComputedStyle(sh);
+      var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+      var box = sh.getBoundingClientRect();
+      var inner = box.width - padL - padR;
+      var left = box.left + padL, right = left;
+      // 문단 div는 종이 폭을 그대로 따르므로 보지 않는다(쪽 번호용 hwpjs-observer도 종이 폭 전체라 빼야 한다).
+      var items = sh.querySelectorAll('table, img, svg, canvas, span');
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].classList.contains('hwpjs-observer')) continue;
+        var r = items[k].getBoundingClientRect();
+        if (r.width && r.right > right) right = r.right;
+      }
+      var need = right - left;
+      if (need > inner + 1) {
+        if (!sh.style.minWidth) sh.style.minWidth = sh.style.width;
+        // 한리더 CSS는 모든 요소를 border-box로 잡으므로 폭에 좌우 여백을 더해야 내용이 여백 안에 들어간다.
+        sh.style.width = Math.ceil(need + (cs.boxSizing === 'border-box' ? padL + padR : 0)) + 'px';
+      }
+    }
+  }
+
   function renderHwp(container, bytes) {
     var root = document.createElement('div');
     root.className = 'doc-hwp';
@@ -97,6 +124,7 @@
       sh.style.height = 'auto';
     }
     HanTextZoom.fix(scaleBox); // 휴대폰 글자 크게 설정으로 글자만 커져 종이 밖으로 넘치는 것을 막는다
+    widenSheets(sheets);
     var zoom = 1;
 
     function pageWidth() {

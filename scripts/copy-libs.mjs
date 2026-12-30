@@ -31,7 +31,7 @@ copyFileSync(join(pdf, 'legacy', 'build', 'pdf.worker.min.mjs'), join(out, 'pdf.
 cpSync(join(pdf, 'cmaps'), join(out, 'cmaps'), { recursive: true });
 cpSync(join(pdf, 'standard_fonts'), join(out, 'standard_fonts'), { recursive: true });
 
-// hwp.js 보정 두 가지(묶을 때 원본 코드를 고쳐 넣는다):
+// hwp.js 보정(묶을 때 원본 코드를 고쳐 넣는다):
 //  1) hwp.js 안에 통째로 들어 있는 옛 cfb(1.2.0)가 일부 HWP의 본문을 잘못 꺼내 "invalid stored block lengths"로
 //     아예 열리지 않는다(시험한 HWP 40개 중 9개). 문서 그릇 읽기만 새 cfb(1.2.2)로 바꾼다.
 //  2) 용지 방향(가로)을 무시하고 늘 세로 크기로 쪽을 만들어 가로 문서의 표가 쪽 밖으로 삐져나가 잘린다.
@@ -73,6 +73,15 @@ function hwpLandscapeFix() {
         try { __data = pako_1.inflate(payload, { windowBits: -15 }); } catch (e) { __data = payload; }
       }
       this.result.binData.push(new BinData(extension, __data));`;
+        // 5) 용지 설정(HWPTAG_PAGE_DEF)은 가로·세로·왼쪽·오른쪽·위·아래·머리말·꼬리말·제본 여백·속성(UINT32 10개, 40바이트)인데
+        //    hwp.js는 제본 여백을 빼먹고 그 자리(보통 0)를 속성으로 읽는다. 그래서 용지 방향이 늘 세로로 읽혀 2)의 가로 보정이
+        //    걸리지 않았다(가로 문서의 흰 종이가 세로 폭으로 그려지고 표만 오른쪽으로 삐져나감). 제본 여백을 건너뛰고 속성을 읽는다.
+        const pageDefFrom = `      this.result.footerPadding = reader.readUInt32();
+      var property = reader.readUInt32();`;
+        if (!src.includes(pageDefFrom)) throw new Error('hwp.js 구조가 바뀌어 용지 방향 보정을 넣지 못했습니다.');
+        src = src.replace(pageDefFrom, `      this.result.footerPadding = reader.readUInt32();
+      if (record.size >= 40) reader.readUInt32(); // 제본 여백
+      var property = reader.readUInt32();`);
         if (!src.includes(binFrom)) throw new Error('hwp.js 구조가 바뀌어 그림 압축 보정을 넣지 못했습니다.');
         src = src.replace(binFrom, binTo);
         for (const [from, to] of cfbCalls) {
