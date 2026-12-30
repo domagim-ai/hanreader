@@ -1,6 +1,6 @@
 # 한리더 (HanReader)
 
-**관공서 문서 보기에 가장 편한 앱.** 공문·고시·안내문으로 많이 오는 **한글 HWPX · HWP**를 비롯해 **PDF · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX) · TXT** 문서와 **DWG(2000 판)·DXF 도면**을 안드로이드 휴대폰에서 여는 가벼운 무료 뷰어입니다.
+**관공서 문서 보기에 가장 편한 앱.** 공문·고시·안내문으로 많이 오는 **한글 HWPX · HWP**를 비롯해 **PDF · 워드(DOCX) · 엑셀(XLSX·XLS·CSV) · 파워포인트(PPTX) · TXT** 문서와 **DWG(R13~2013 판)·DXF 도면**을 안드로이드 휴대폰에서 여는 가벼운 무료 뷰어입니다.
 
 - **어떤 문서든 PDF로 저장합니다.** 한글 프로그램이 없는 사람에게도 PDF로 보낼 수 있습니다.
 
@@ -37,7 +37,7 @@ https://han.jeongtech.kr — 같은 코드(`www/`)를 브라우저에서 엽니�
 | DOCX | word/document.xml을 읽어 문단·표·그림·번호 매기기를 화면 폭에 맞게 다시 배치 | 지원 (원본 쪽 모양 그대로는 아님, 옛 DOC 제외) |
 | PPTX | 슬라이드 XML을 읽어 도형·글상자·그림·표를 제자리에 배치하고 화면 폭에 맞춤 | 기본 지원 (차트·스마트아트·애니메이션·동영상은 표시 안 함, 옛 PPT 제외) |
 | DXF | dxf-parser로 읽어 캔버스에 표시. 확대·이동, 레이어 켜고 끄기 | 보기 전용 (해치·지시선은 표시 안 함, 글꼴은 기본 글꼴로 대체, 이진 DXF 제외) |
-| DWG | 디캐드(DeCAD)의 DWG 읽기 부품(`www/dwg/dwg.js`)으로 DXF 글자로 바꾼 뒤 DXF 화면에 표시. 한글 코드 페이지 자동 판정 | 캐드 2000~2002 판(AC1015)만. 다른 판은 "2000 판으로 저장해 달라"고 안내. 30MB까지, 해치·지시선 등은 DXF와 같이 표시 안 함 |
+| DWG | 디캐드(DeCAD)의 DWG 읽기 부품(`www/dwg/dwg.js`)으로 DXF 글자로 바꾼 뒤 DXF 화면에 표시. 한글 코드 페이지 자동 판정 | 캐드 R13·R14, 2000, 2004, 2007, 2010, 2013~2017 판(AC1012~AC1027). 2018 판 이후·R12 이하는 "2013·2007 판이나 DXF로 저장해 달라"고 안내. 30MB까지, 종이 공간·3D·해치·지시선 등은 표시 안 함 |
 
 ## 화면
 
@@ -86,7 +86,7 @@ www/
   render-xlsx.js  엑셀(XLSX·XLS·CSV)
   render-dxf.js   DXF 도면
   render-dwg.js   DWG 도면(dwg/dwg.js로 DXF 글자로 바꿔 DXF 화면에 넘김)
-  dwg/dwg.js      디캐드 저장소(domagim-ai/decad) js/dwg.js 사본. 고칠 때는 디캐드 쪽을 고치고 다시 복사
+  dwg/dwg.js      디캐드 저장소(domagim-ai/decad) js/dwg.js 사본(auto/phase-1 브랜치 40b68ae). 고칠 때는 디캐드 쪽을 고치고 다시 복사
   dwg/bridge.js   dwg.js가 쓰는 전역 자리(SC) 마련
   render-pptx.js  파워포인트(PPTX)
   render-docx.js  워드(DOCX)

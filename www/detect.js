@@ -50,7 +50,7 @@
     if (startsWith(bytes, [0x48, 0x57, 0x50, 0x20, 0x44, 0x6F, 0x63])) {
       return { kind: 'unsupported', reason: 'HWP 3.0(1990년대 형식) 문서는 아직 지원하지 않습니다.' };
     }
-    // 오토캐드: DWG("AC10xx")는 render-dwg.js가 2000 판(AC1015)만 읽고, 다른 판은 그쪽에서 안내한다.
+    // 오토캐드: DWG("AC10xx")는 render-dwg.js가 R13~2013 판(AC1012~AC1027)을 읽고, 다른 판은 그쪽에서 안내한다.
     // 이진 DXF는 못 읽고, 글자로 된 DXF("0 / SECTION"으로 시작)는 읽는다.
     var top = '';
     for (var j = 0; j < Math.min(bytes.length, 2048); j++) top += String.fromCharCode(bytes[j]);
