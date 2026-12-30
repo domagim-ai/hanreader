@@ -16,7 +16,7 @@
   };
   // 한리더 알려주기에 넣을 주소. 플레이 스토어에 올리면 스토어 주소로 바꾼다.
   var SHARE_URL = 'https://github.com/domagim-ai/hanreader/releases/latest';
-  var SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 광고 창 없이 바로 여는 무료 앱 "한리더"예요.';
+  var SHARE_TEXT = '관공서 문서 보기에 가장 편한 무료 앱 "한리더"예요. 공문으로 오는 한글 HWPX·HWP와 PDF·엑셀·워드 문서를 광고 창 없이 바로 열고, PDF로도 저장해요.';
   // 플레이 스토어에 올린 뒤 true로 바꾼다: 평가 단추가 나타나고 알려 주기 주소가 스토어 주소로 바뀐다.
   var STORE_LIVE = true;
   var STORE_URL = 'https://play.google.com/store/apps/details?id=kr.co.ddanggae.hanreader';
@@ -26,7 +26,7 @@
   var WEB_URL = 'https://han.jeongtech.kr/';
   if (IS_WEB) {
     SHARE_URL = WEB_URL;
-    SHARE_TEXT = '카톡으로 받은 한글(HWP)·PDF·엑셀·워드 문서를 설치 없이 바로 여는 무료 뷰어 "한리더"예요. 아이폰은 사파리에서 열면 됩니다.';
+    SHARE_TEXT = '관공서 문서 보기에 가장 편한 무료 뷰어 "한리더"예요. 공문으로 오는 한글 HWPX·HWP와 PDF·엑셀·워드 문서를 설치 없이 바로 열어요. 아이폰은 사파리에서 열면 됩니다.';
   }
   var ASK_AFTER_OPENS = 10; // 문서를 이만큼 연 사람에게 알려 주기·평가 부탁 카드를 한 번 보여 준다
 

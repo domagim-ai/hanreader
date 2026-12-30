@@ -85,6 +85,7 @@ html.dark #btn-open, html.dark #btn-open2, html.dark #btn-pick { color: #10233f 
 }
 #welcome { padding: 10vh 24px 32px; text-align: center; }
 #welcome h1 { margin: 0 0 8px; font-size: 28px; }
+#welcome .tagline { font-size: 17px; font-weight: 700; color: var(--accent); margin: 0 0 10px; }
 #welcome p { margin: 6px 0; }
 #btn-open2 { margin-top: 20px; height: 44px !important; padding: 0 24px !important; font-size: 16px !important; }
 #welcome .recent-box { max-width: 480px; margin: 28px auto 0; text-align: left; }
