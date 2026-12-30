@@ -1,10 +1,11 @@
 // DWG 읽기·쓰기 (독립 부품). 읽기: DWG 바이트 → 같은 내용의 DXF 글자. 쓰기: DXF 글자 → 2000 판 DWG 바이트.
 // DeCAD 본체와는 dwgToDXF(바이트) → { text, notes, version }, dxfToDWG(DXF 글자, opt) → { bytes, notes } 둘로만 이어진다. 본체 없이 Node에서도 돈다.
 // 공개된 DWG 구조 설명 문서만 보고 새로 짠 것이다(다른 프로그램의 코드를 옮기지 않았다).
-// 지금 읽는 판: R13 (AC1012), R14 (AC1014), 2000·2000i·2002 (AC1015), 2004·2005·2006 (AC1018), 2007·2008·2009 (AC1021), 2010·2011·2012 (AC1024), 2013~2017 (AC1027). 2D 객체와 도면층·블록만 읽고, 3D·종이 공간·사용자 정의 객체는 건너뛴다.
+// 지금 읽는 판: R13 (AC1012), R14 (AC1014), 2000·2000i·2002 (AC1015), 2004·2005·2006 (AC1018), 2007·2008·2009 (AC1021), 2010·2011·2012 (AC1024), 2013~2017 (AC1027), 2018 판부터 지금까지(AC1032, 2018~2027 판이 모두 이 형식). 2D 객체와 도면층·블록만 읽고, 3D·종이 공간·사용자 정의 객체는 건너뛴다.
 // 2004 판·2010 판부터(아래 R18)와 2007 판(아래 R21)은 구역을 풀어 객체 바이트를 얻은 뒤 같은 객체 읽기를 쓰고, 판마다 다른 항목만 갈라 읽는다:
 // sect(2004 판부터): 색(CMC·ENC), 확장 사전 없음 비트, 앞뒤 고리 대신 딸린 객체 목록, 그러데이션 해치. u16(2007 판부터): 문자열 흐름(UTF-16), 재질·그림자.
 // v24(2010 판부터): 객체 머리의 핸들 비트 수(MC)·객체 종류(OT), 그림 크기 BLL, 화면 스타일 깃발. v27(2013 판부터): DS 자료 깃발, 머리말 REQUIREDVERSIONS, 스플라인 깃발.
+// v32(2018 판부터, 구조는 2013 판과 같음): 머리말 크기 뒤 4바이트가 늘 있음, 속성의 속성 종류와 여러 줄 속성(품은 MTEXT).
 (function () {
   'use strict';
   const VERS = { AC1001: 'R2.2', AC1002: 'R2.5', AC1003: 'R2.6', AC1004: 'R9', AC1006: 'R10', AC1009: 'R11·R12', AC1012: 'R13', AC1014: 'R14', AC1015: '2000', AC1018: '2004', AC1021: '2007', AC1024: '2010', AC1027: '2013', AC1032: '2018' };
@@ -274,14 +275,17 @@
     const ver = String.fromCharCode(...u8.subarray(0, 6));
     if (/^(MC0\.0|AC\d\.\d)/.test(ver)) throw new Error('아주 오래된 판(R2.6 이전)의 DWG라 읽지 못합니다. 캐드에서 2000 판 DWG나 DXF로 저장한 뒤 여세요.');
     if (!/^AC10\d\d$/.test(ver)) throw new Error('DWG 파일이 아닙니다.');
-    // 판 깃발: v18 2004~2006 판, v21 2007~2009 판, v24 2010~2017 판(2010·2013 판), v27 2013~2017 판(2013 판)
+    // 판 깃발: v18 2004~2006 판, v21 2007~2009 판, v24 2010 판부터(2010·2013·2018 판), v27 2013 판부터(2013·2018 판), v32 2018 판부터
+    // 2018 판(AC1032)은 2013 판과 구조가 같다(공개 명세 8장). 다른 것: 머리말 크기 뒤 4바이트가 늘 있음, 속성(ATTRIB·ATTDEF)의 속성 종류(RC)와 여러 줄 속성,
+    // 여러 줄 문자(MTEXT) 끝의 단 자료, 다중선 스타일의 선 종류 핸들, 프록시 객체 머리. 이 중 디캐드가 읽는 자리에 걸리는 것은 앞의 둘뿐이다
     // 파일 그릇: 2007 판만 R21(오류 정정 묶음), 2004 판과 2010 판부터는 R18. 객체 꼴: 2007 판부터 문자열 흐름(u16, UTF-16)
-    const v21 = ver === 'AC1021', v18 = ver === 'AC1018', v24 = ver === 'AC1024' || ver === 'AC1027', v27 = ver === 'AC1027';
+    const v21 = ver === 'AC1021', v18 = ver === 'AC1018', v32 = ver === 'AC1032', v24 = ver === 'AC1024' || ver === 'AC1027' || v32, v27 = ver === 'AC1027' || v32;
     const u16 = v21 || v24, sect = v18 || v21 || v24;   // 구역으로 나뉜 판(2004 판부터)
     const pre = ver === 'AC1012' || ver === 'AC1014', v13 = ver === 'AC1012';   // R13·R14: 파일 머리와 객체 목록은 2000 판과 같고, 객체 머리와 몇몇 객체의 자료 배치가 다르다(공개 명세의 R13-R14 항목)
-    if (ver !== 'AC1015' && !sect && !pre) throw new Error(`이 DWG는 ${VERS[ver] ? '캐드 ' + VERS[ver] + ' 판' : ver > 'AC1032' ? '캐드 2018보다 새 판(' + ver + ')' : ver} 형식이라 아직 읽지 못합니다. 지금은 캐드 R13(AC1012), R14(AC1014), 2000~2002 판(AC1015), 2004~2006 판(AC1018), 2007~2009 판(AC1021), 2010~2012 판(AC1024), 2013~2017 판(AC1027)을 읽습니다. 캐드에서 "다른 이름으로 저장"으로 2013 판이나 2007 판 DWG, 또는 DXF로 저장한 뒤 여세요.`);
-    // 2010 판부터 머리말·클래스 구역의 크기(RL) 뒤에 크기의 위 32비트(RL)가 하나 더 있다(유지 판 번호가 3보다 클 때. 공개 명세)
-    const hi4 = v24 && u8.length > 0x0B && u8[0x0B] > 3 ? 4 : 0;
+    if (ver !== 'AC1015' && !sect && !pre) throw new Error(`이 DWG는 ${VERS[ver] ? '캐드 ' + VERS[ver] + ' 판' : ver > 'AC1032' ? '캐드 2018보다 새 판(' + ver + ')' : ver} 형식이라 아직 읽지 못합니다. 지금은 캐드 R13(AC1012), R14(AC1014), 2000~2002 판(AC1015), 2004~2006 판(AC1018), 2007~2009 판(AC1021), 2010~2012 판(AC1024), 2013~2017 판(AC1027), 2018 판부터 지금까지의 판(AC1032)을 읽습니다. 캐드에서 "다른 이름으로 저장"으로 2018 판이나 2013 판 DWG, 또는 DXF로 저장한 뒤 여세요.`);
+    // 2010 판부터 머리말·클래스 구역의 크기(RL) 뒤에 크기의 위 32비트(RL)가 하나 더 있다: 유지 판 번호가 3보다 클 때(공개 명세 9장·10.2절).
+    // 머리말만은 2018 판이면 늘 있다(8장. 클래스 구역은 2018 판도 유지 판 번호를 따른다)
+    const hi4c = v24 && u8.length > 0x0B && u8[0x0B] > 3 ? 4 : 0, hi4 = v32 ? 4 : hi4c;
     if (u8.length < 0x40) throw new Error('DWG 파일이 잘렸습니다.');
     // 2004 판부터: 압축된 구역들을 먼저 풀어 놓는다. 객체 목록의 위치는 객체 구역(ob) 안의 바이트 위치다
     let ob = u8, sec21 = null;
@@ -353,7 +357,7 @@
     // B: 읽을 바이트(기본은 객체가 든 바이트), sp: 2007 판부터 객체의 문자열 흐름이 시작하는 비트 자리
     const reader = (pos, B = ob, sp = -1) => {
       const R = {
-        pos,
+        pos, sp,
         b() { const p = R.pos++, i = Math.floor(p / 8); if (i >= B.length) throw new Error('EOF'); return (B[i] >> (7 - (p % 8))) & 1; },
         bb() { return R.b() << 1 | R.b(); },
         rc() { const p = R.pos, i = Math.floor(p / 8), s = p % 8; R.pos += 8; if (i + (s ? 1 : 0) >= B.length) throw new Error('EOF'); return s ? ((B[i] << s) | (B[i + 1] >> (8 - s))) & 255 : B[i]; },
@@ -410,9 +414,9 @@
 
     // ---- 클래스: 500번 이후 객체 번호의 이름 (건너뛸 때 무엇인지 알리려고) ----
     const classes = new Map(), entClass = new Set();   // entClass: 도형(entity)인 클래스 번호 (R13·R14 객체 머리를 읽을 때 쓴다)
-    if (u16 && sec21.classes && sec21.classes.length > 32 + hi4) {
-      try {   // 2010 판부터는 크기 위 32비트(hi4) 다음에 비트 수가 온다
-        const C = sec21.classes, B0 = 20 + hi4, bits = C[B0] | C[B0 + 1] << 8 | C[B0 + 2] << 16 | C[B0 + 3] << 24, end = B0 * 8 + bits /* 머리말과 같이 비트 수는 그 칸 자리부터 센다 */, sp = strStart(C, end), r = reader((B0 + 4) * 8, C, sp);
+    if (u16 && sec21.classes && sec21.classes.length > 32 + hi4c) {
+      try {   // 2010 판부터는 크기 위 32비트(hi4c) 다음에 비트 수가 온다
+        const C = sec21.classes, B0 = 20 + hi4c, bits = C[B0] | C[B0 + 1] << 8 | C[B0 + 2] << 16 | C[B0 + 3] << 24, end = B0 * 8 + bits /* 머리말과 같이 비트 수는 그 칸 자리부터 센다 */, sp = strStart(C, end), r = reader((B0 + 4) * 8, C, sp);
         const stop = sp >= 0 ? sp : end;   // 항목은 문자열 흐름 앞에서 끝난다
         r.bs(); r.rc(); r.rc(); r.b();   // 최대 클래스 번호(BS)·0·0·참 (BS: 2013 판 견본에서 첫 항목 500이 바로 이어 나오고, 우리 2007 판 쓰기도 BS로 쓴다)
         while (r.pos < stop - 8 && classes.size < 5000) { const num = r.bs(); r.bs(); r.tv(); r.tv(); const name = r.tv(); r.b(); r.bs(); r.bl(); r.bl(); r.bl(); r.bl(); r.bl(); if (num >= 500) classes.set(num, name); }
@@ -490,6 +494,7 @@
     // ---- 표: 도면층, 블록, 선 종류, 문자 스타일, 치수 스타일 ----
     const layers = new Map(), blocks = new Map(), ltypes = new Map(), styles = new Map(), dimstyles = new Map(), appids = new Map(), styleInfo = new Map(), ltInfo = new Map();
     const notes = [], skipped = {}; const skip = t => { skipped[t] = (skipped[t] || 0) + 1; };
+    let mlAtt = 0, attOff = 0;   // 여러 줄 속성 수, 다 읽은 자리가 문자열 흐름 시작과 다른 속성 수
     // 2004 판부터의 색(CMC): 색 번호(BS), RGB(BL, 맨 위 바이트가 종류: C0 도면층대로, C1 블록대로, C2 RGB, C3 색 번호), 이름 표시(RC)
     const cmc = r => { const i = r.bs(), rgb = r.bl(), f = r.rc(); if (f & 1) r.tv(); if (f & 2) r.tv(); return color21(i, rgb); };
     const color21 = (i, rgb) => { const hi = Math.floor(rgb / 16777216); return hi === 0xC3 ? rgb & 0xff : hi === 0xC0 ? 256 : hi === 0xC1 ? 0 : hi === 0xC2 ? (trueColors++, 7) : (i || 7); };
@@ -711,9 +716,39 @@
       let al = null; if (!(f & 2)) al = [r.dd(ins[0]), r.dd(ins[1])];
       const e = r.be(); r.bt();
       const d = { elev, ins, al, e, obl: f & 4 ? 0 : r.rd(), rot: f & 8 ? 0 : r.rd(), h: r.rd(), wf: f & 16 ? 1 : r.rd(), text: r.tv(), gen: f & 32 ? 0 : r.bs(), ha: f & 64 ? 0 : r.bs(), va: f & 128 ? 0 : r.bs() };
-      // 2007 판부터: 위치 잠금 비트. 2010 판부터: 태그 앞에 판 번호(RC), 속성 정의는 물음 앞에 판 번호(RC)가 하나 더 (공개 명세. 견본에 속성이 없어 실제 파일 미확인)
-      if (type !== 1) { if (v24) r.rc(); d.tag = r.tv(); r.bs(); d.af = r.rc(); if (u16) r.b(); if (type === 3) { if (v24) r.rc(); d.prompt = r.tv(); } }
+      // 2007 판부터: 위치 잠금 비트. 2010 판부터: 태그 앞에 판 번호(RC), 속성 정의는 물음 앞에 판 번호(RC)가 하나 더 (공개 명세)
+      // 2018 판부터: 판 번호 뒤에 속성 종류(RC: 1 한 줄, 2 여러 줄 속성, 4 여러 줄 속성 정의). 여러 줄이면 품은 MTEXT가 태그 앞에 오고,
+      // 그 뒤 주석 자료 크기(BS)와 자료, 태그, 모름(BS), 깃발(RC), 위치 잠금(B) 차례다 (공개 명세 20.4.4. ODA가 만든 2018 판 파일의 비트로 맞춤)
+      if (type !== 1) {
+        if (v24) r.rc();
+        const kind = v32 ? r.rc() : 1;
+        if (kind === 2 || kind === 4) {
+          embeddedMtext(r); mlAtt++;
+          const an = r.bs(); if (an > 0) { if (an > 100000) throw new Error('주석 자료'); r.pos += an * 8; r.bs(); }   // 주석 자료: 크기(BS)·바이트·번호(핸들 흐름)·모름(BS)
+          d.tag = r.tv(); r.bs(); d.af = r.rc(); r.b();
+        } else { d.tag = r.tv(); r.bs(); d.af = r.rc(); if (u16) r.b(); }
+        if (type === 3) { if (v24) r.rc(); d.prompt = r.tv(); }
+        // 2007 판부터 속성은 자료 칸을 끝까지 읽으므로, ODA가 만든 파일에서는 다 읽은 자리가 문자열 흐름의 시작과 같다.
+        // 글자(TV)는 문자열 흐름에서 따로 읽혀 자료 칸이 어긋나도 맞게 나오므로, 시험은 이 수(attOff)로 어긋남을 잡는다.
+        // 오토캐드가 만든 속성 있는 파일로는 아직 확인하지 못해(사이에 남는 비트가 있을 수 있음) 열 때 알리지는 않는다
+        if (u16 && r.sp >= 0 && r.pos !== r.sp) attOff++;
+      }
       return d;
+    }
+    // 여러 줄 속성이 품은 MTEXT (2018 판부터): 공통 도형 자료를 엔티티 모드부터(그림 자료 깃발 없이) 적고, 이어서 MTEXT 칸들을 적는다.
+    // 디캐드 속성은 한 줄이라 값은 공통 TEXT 자료의 값(첫 줄)을 쓰고, 여기서는 칸을 건너뛰기만 한다(여러 줄 글자도 읽고 버림. 열 때 알림).
+    // 핸들 흐름은 속성 자신의 번호들(주인·도면층·스타일) 다음에 품은 MTEXT의 번호들(주인·도면층·선 종류·스타일·등록 앱)이 온다.
+    // 그래서 속성의 스타일은 공통 번호 바로 다음에서 읽으면 되고, 품은 MTEXT의 번호는 셀 필요가 없다(서로 다른 스타일로 만든 ODA 파일로 확인)
+    function embeddedMtext(r) {
+      r.bb(); r.count(100000); r.b(); r.b();   // 엔티티 모드, 반응 객체 수, 확장 사전 없음, DS 자료 깃발
+      const enc = r.bs(); if (enc & 0x8000) r.bl(); if (enc & 0x2000) r.bl();   // 색(ENC): RGB, 투명도
+      r.bd(); r.bb(); r.bb(); r.bb(); r.rc(); r.b(); r.b(); r.b(); r.bs(); r.rc();   // 선 종류 축척, 선 종류·출력 스타일·재질 깃발, 그림자, 화면 스타일 셋, 보이지 않음, 선 굵기
+      r.p3(); r.p3(); r.p3(); r.bd(); r.bd(); r.bd(); r.bs(); r.bs(); r.bd(); r.bd(); r.tv();   // 넣는 점, 돌출 방향, X축, 너비, 높이, 글자 높이, 맞춤, 방향, 범위 높이·너비, 글
+      r.bs(); r.bd(); r.b(); const bg = r.bl(); if (bg & 0x11) { r.bd(); cmc(r); r.bl(); }   // 줄 간격 방식·비율, 모름, 배경 깃발. 배경(1)이나 테(0x10)가 있으면 크기 비율(BD. 명세 표는 BL이나 기본값 1.5이고 ODA 파일의 비트도 BD), 색(CMC), 투명도(BL)
+      if (r.b()) {   // 주석 축척이 아니면: 판(BS), 기본 깃발(B), 겹쳐 적은 칸들(등록 앱은 핸들 흐름), 단 종류(BS)와 단 자료
+        r.bs(); r.b(); r.bl(); r.p3(); r.p3(); r.bd(); r.bd(); r.bd(); r.bd();
+        const col = r.bs(); if (col) { const n = r.count(10000); r.bd(); r.bd(); const auto = r.b(); r.b(); if (!auto && col === 2) for (let i = 0; i < n; i++) r.bd(); }
+      }
     }
     function textOut(buf, name, c, d, style) {
       head(buf, name, c);
@@ -958,13 +993,14 @@
     if (headerMiss) notes.push(`${VERS[ver]} 판 DWG의 머리말(선 종류 축척·현재 도면층·단위)을 읽지 못해 기본값으로 열었습니다.`);
     if (crcBad) notes.push(`DWG에서 검사값(CRC)이 맞지 않는 객체 ${crcBad}개를 건너뛰었습니다. 파일이 깨졌을 수 있습니다.`);
     if (sec21 && sec21.broken.length) notes.push(`${VERS[ver]} 판 DWG에서 깨진 페이지(${sec21.broken.join(', ')})를 건너뛰었습니다. 그 안의 객체는 빠졌을 수 있습니다.`);
+    if (mlAtt) notes.push(`여러 줄 속성 ${mlAtt}개는 첫 줄 값만 가져왔습니다. (디캐드 속성은 한 줄이라 둘째 줄부터는 빠집니다)`);
     if (trueColors) notes.push(`DWG의 RGB 색 ${trueColors}곳은 아직 색 번호 7(흰색·검정)로 엽니다.`);
     const sk = Object.keys(skipped);
     if (sk.length) notes.push('DWG에서 건너뛴 것: ' + sk.map(k => `${k} ${skipped[k]}개`).join(', '));
     const done = settle(out.join('\n') + '\n');
     if (done.korean) notes.push(`DWG 머리의 코드 페이지 표시(${codepage}번)와 달리 글자가 한글로 읽혀 한글로 열었습니다.`);
     if (unsure) notes.push('이 DWG는 글자의 코드 페이지가 한국어로 적혀 있지 않아 적힌 대로 읽었습니다. 한글이 깨져 보이면 캐드에서 DXF로 저장해 여세요.');
-    return { text: done.text, notes, version: VERS[ver], units: insunits };
+    return { text: done.text, notes, version: VERS[ver], units: insunits, attOff };
   }
 
   // =====================================================================

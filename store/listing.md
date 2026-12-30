@@ -43,7 +43,7 @@
 • 워드 DOCX
 • 파워포인트 PPTX
 • 텍스트 TXT (한글 깨짐 자동 처리) · 마크다운 MD
-• DXF·DWG 도면 (확대·이동, 레이어 켜고 끄기, DWG는 캐드 R13~2013 판)
+• DXF·DWG 도면 (확대·이동, 레이어 켜고 끄기, DWG는 캐드 R13~최신 판)
 확장자가 없는 파일도 내용을 보고 형식을 알아냅니다.
 
 ✔ 편한 기능
@@ -60,7 +60,7 @@ https://github.com/domagim-ai/hanreader
 
 ※ 보기 전용 앱입니다. 문서를 고치지는 못합니다.
 ※ 복잡한 표나 서식이 있는 HWP는 원본과 다르게 보일 수 있습니다. 잘 안 열리는 문서가 있으면 알려 주세요. 고쳐 나가겠습니다.
-※ 암호가 걸린 문서, 옛 DOC·PPT, 캐드 2018 판 이후 DWG 도면은 열지 못합니다(2013 판이나 DXF로 저장하면 열립니다).
+※ 암호가 걸린 문서, 옛 DOC·PPT, 캐드 R12 이하의 아주 오래된 DWG 도면은 열지 못합니다.
 
 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 ```
@@ -104,7 +104,7 @@ Turn Hangul, Word, Excel, PowerPoint, drawing and text files into PDFs you can s
 • Word DOCX
 • PowerPoint PPTX
 • Text TXT (Korean encodings detected automatically) · Markdown MD
-• DXF and DWG drawings (zoom, pan, layer on/off; DWG from AutoCAD R13 to 2013 format)
+• DXF and DWG drawings (zoom, pan, layer on/off; DWG from AutoCAD R13 to the latest format)
 Files without an extension are recognized by their content.
 
 ✔ Handy features
@@ -117,7 +117,7 @@ Files without an extension are recognized by their content.
 ✔ Open source
 HanReader is open source (MIT): https://github.com/domagim-ai/hanreader
 
-Note: view only, no editing. Complex HWP tables and layouts may look different from the original. Password-protected files, legacy DOC/PPT and DWG drawings in AutoCAD 2018 format or later are not supported (save as 2013 or DXF).
+Note: view only, no editing. Complex HWP tables and layouts may look different from the original. Password-protected files, legacy DOC/PPT and very old DWG drawings (AutoCAD R12 or earlier) are not supported (save in a newer format or as DXF).
 
 The app interface is in Korean for now. More languages are planned.
 ```
