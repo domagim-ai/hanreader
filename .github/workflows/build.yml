@@ -1,11 +1,8 @@
 name: APK 빌드
 
+# 출시할 때만 손으로 돌린다(2026-12-31 대표 결정: 푸시 때마다 APK를 만들지 않음).
+# GitHub 저장소 → Actions → "APK 빌드" → Run workflow. 웹판(han.jeongtech.kr)은 Cloudflare가 main 푸시마다 따로 배포한다.
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
   workflow_dispatch:
 
 permissions:

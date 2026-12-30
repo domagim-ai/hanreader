@@ -67,7 +67,7 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-저장소에 코드를 올리면 GitHub Actions가 같은 순서로 APK를 만들어 Releases에 올립니다(`.github/workflows/build.yml`).
+출시할 때 GitHub 저장소의 Actions → "APK 빌드" → `Run workflow`를 누르면 같은 순서로 APK·AAB를 만들어 Releases(APK)와 Actions 결과물(AAB)에 올립니다(`.github/workflows/build.yml`). 푸시만으로는 APK를 만들지 않습니다. 웹판은 main에 푸시할 때마다 Cloudflare Pages가 배포합니다.
 
 ## 구조
 
