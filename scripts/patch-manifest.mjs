@@ -38,12 +38,17 @@ const mimeTypes = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/msword',
   'text/comma-separated-values',
+  'application/vnd.oasis.opendocument.text',
+  'application/vnd.oasis.opendocument.spreadsheet',
+  'application/vnd.oasis.opendocument.presentation',
+  'text/html',
+  'application/xhtml+xml',
   'application/octet-stream'
 ];
 
 // 형식을 모르는 채(*/*)로 넘기는 파일 관리자를 위해 확장자로도 받는다.
 // 안드로이드의 pathPattern은 '.'이 여러 개인 경로를 한 번에 못 맞춰 단계별로 적는다.
-const exts = ['hwp', 'hwpx', 'HWP', 'HWPX', 'xls', 'xlsx', 'xlsm', 'XLS', 'XLSX', 'csv', 'CSV', 'dxf', 'DXF', 'dwg', 'DWG', 'pptx', 'PPTX', 'docx', 'DOCX'];
+const exts = ['hwp', 'hwpx', 'HWP', 'HWPX', 'xls', 'xlsx', 'xlsm', 'XLS', 'XLSX', 'csv', 'CSV', 'dxf', 'DXF', 'dwg', 'DWG', 'pptx', 'PPTX', 'docx', 'DOCX', 'odt', 'ODT', 'ods', 'ODS', 'odp', 'ODP', 'html', 'HTML', 'htm', 'HTM'];
 const dots = ['.*\\\\.', '.*\\\\..*\\\\.', '.*\\\\..*\\\\..*\\\\.', '.*\\\\..*\\\\..*\\\\..*\\\\.'];
 const pathPatterns = exts.flatMap((e) => dots.map((d) => d + e));
 

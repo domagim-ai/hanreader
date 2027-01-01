@@ -7,7 +7,7 @@
     return true;
   }
 
-  // 반환: { kind: 'pdf' | 'hwp' | 'hwpx' | 'xlsx'(XLS 포함) | 'dxf' | 'dwg' | 'pptx' | 'docx' | 'txt' | 'unsupported', zip?, reason? }
+  // 반환: { kind: 'pdf' | 'hwp' | 'hwpx' | 'odt' | 'odp' | 'xlsx'(XLS·ODS 포함) | 'dxf' | 'dwg' | 'pptx' | 'docx' | 'txt' | 'unsupported', zip?, reason? }
   async function detectFormat(bytes) {
     // PDF는 앞에 약간의 쓰레기 바이트가 붙는 경우가 있어 처음 1KB 안에서 찾는다.
     var head = bytes.subarray(0, Math.min(bytes.length, 1024));
@@ -56,6 +56,20 @@
           if (man) { try { enc = /encryption-data/.test(await man.async('string')); } catch (e) {} }
           return { kind: 'hwpx', zip: zip, encrypted: enc };
         }
+        // ODF(영국 정부 등의 공유·편집 표준): 맨 앞 'mimetype' 항목으로 종류를 가른다.
+        var mt = zip.file('mimetype');
+        var odf = mt ? (await mt.async('string')).trim() : '';
+        if (/^application\/vnd\.oasis\.opendocument\./.test(odf)) {
+          var oenc = false, oman = zip.file('META-INF/manifest.xml');
+          if (oman) { try { oenc = /encryption-data/.test(await oman.async('string')); } catch (e) {} }
+          if (/\.(text|text-template|text-master)$/.test(odf)) return { kind: 'odt', zip: zip, encrypted: oenc };
+          if (/\.(presentation|presentation-template)$/.test(odf)) return { kind: 'odp', zip: zip, encrypted: oenc };
+          if (/\.(spreadsheet|spreadsheet-template)$/.test(odf)) {
+            if (oenc) return { kind: 'unsupported', reason: '암호가 걸린 ODS 스프레드시트는 아직 열 수 없습니다. 암호를 푼 뒤 저장해 주세요.' };
+            return { kind: 'xlsx', zip: zip, ods: true };
+          }
+          return { kind: 'unsupported', reason: '이 ODF 문서 종류(' + odf.split('.').pop() + ')는 아직 지원하지 않습니다.' };
+        }
         if (zip.files['xl/workbook.xml'] || zip.files['xl/workbook.bin']) return { kind: 'xlsx', zip: zip };
         if (zip.files['word/document.xml']) return { kind: 'docx', zip: zip };
         if (zip.files['ppt/presentation.xml']) return { kind: 'pptx', zip: zip };
@@ -77,6 +91,8 @@
       return { kind: 'unsupported', reason: '이진(Binary) DXF는 아직 지원하지 않습니다. 캐드에서 일반(ASCII) DXF로 저장해 주세요.' };
     }
     if (/^(?:\xEF\xBB\xBF)?\s*(?:999\r?\n[^\n]*\n\s*)*0\r?\n\s*SECTION\s*\r?\n/.test(top)) return { kind: 'dxf' };
+    // HTML(영국 정부 등의 보기 표준 HTML5). 이름이 없어도 앞부분 표시로 알아본다.
+    if (/^(?:\xEF\xBB\xBF)?\s*(?:<!--[\s\S]*?-->\s*)*<(?:!doctype\s+html|html[\s>])/i.test(top)) return { kind: 'html' };
     return { kind: 'txt' };
   }
 

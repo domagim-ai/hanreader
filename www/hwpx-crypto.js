@@ -10,6 +10,13 @@
   }
   function utf8(s) { return new TextEncoder().encode(s); }
 
+  // 속성은 접두사(manifest: 등)가 붙어 있어도 이름 끝으로 찾는다(LibreOffice는 manifest:full-path처럼 적는다).
+  function at(el, name) {
+    var v = el.getAttribute(name);
+    if (v !== null) return v;
+    for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].localName === name) return el.attributes[i].value;
+    return null;
+  }
   // manifest.xml에서 암호화된 파일마다 (경로·알고리즘·IV·반복·소금·키 길이)를 뽑는다.
   function parseManifest(xmlText) {
     var doc = new DOMParser().parseFromString(xmlText, 'application/xml');
@@ -17,7 +24,7 @@
     for (var i = 0; i < all.length; i++) {
       var fe = all[i];
       if (fe.localName !== 'file-entry') continue;
-      var path = fe.getAttribute('full-path');
+      var path = at(fe, 'full-path');
       var enc = null, alg = null, kd = null;
       var c = fe.getElementsByTagName('*');
       for (var j = 0; j < c.length; j++) {
@@ -28,11 +35,11 @@
       if (!enc || !alg || !kd) continue;
       entries.push({
         path: path,
-        iv: alg.getAttribute('initialisation-vector'),
-        algo: (alg.getAttribute('algorithm-name') || '').toLowerCase(),
-        iter: parseInt(kd.getAttribute('iteration-count'), 10) || 1024,
-        salt: kd.getAttribute('salt'),
-        keySize: parseInt(kd.getAttribute('key-size'), 10) || 32
+        iv: at(alg,'initialisation-vector'),
+        algo: (at(alg,'algorithm-name') || '').toLowerCase(),
+        iter: parseInt(at(kd,'iteration-count'), 10) || 1024,
+        salt: at(kd,'salt'),
+        keySize: parseInt(at(kd,'key-size'), 10) || 32
       });
     }
     return entries;

@@ -260,6 +260,19 @@
       else if (fmt.kind === 'dwg') handle = await HanDwg.render(viewerEl, bytes, ctx);
       else if (fmt.kind === 'pptx') handle = await HanPptx.render(viewerEl, fmt.zip, ctx);
       else if (fmt.kind === 'docx') handle = await HanDocx.render(viewerEl, fmt.zip, ctx);
+      else if (fmt.kind === 'odt' || fmt.kind === 'odp') {
+        var ozip = fmt.zip;
+        if (fmt.encrypted) {
+          ozip = await unlockHwpx(fmt.zip, ctx); // ODF 표준 암호(HWPX와 같은 방식)
+          if (ctx.cancelled()) return;
+          if (!ozip) { setLoading(false); showError('잠긴 문서입니다', '암호를 입력하면 볼 수 있습니다. 문서를 다시 열어 암호를 넣어 주세요.'); return; }
+        }
+        handle = await (fmt.kind === 'odt' ? HanOdt : HanOdp).render(viewerEl, ozip, ctx);
+      }
+      else if (fmt.kind === 'html' || (fmt.kind === 'txt' && /[.]x?html?$/i.test(name || '') && !HanTxt.looksBinary(bytes))) {
+        fmt = { kind: 'html' };
+        handle = HanHtml.render(viewerEl, HanTxt.decodeText(bytes));
+      }
       else if (fmt.kind === 'txt' && /\.csv$/i.test(name || '') && !HanTxt.looksBinary(bytes)) {
         fmt = { kind: 'xlsx' };
         handle = await HanXlsx.renderCsv(viewerEl, HanTxt.decodeText(bytes), ctx);
@@ -401,7 +414,7 @@
     maybeAsk();
   }
 
-  var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', dwg: 'DWG', pptx: 'PPT', docx: '워드', txt: 'TXT' };
+  var KIND_LABEL = { pdf: 'PDF', hwp: 'HWP', hwpx: 'HWPX', xlsx: '엑셀', dxf: 'DXF', dwg: 'DWG', pptx: 'PPT', docx: '워드', odt: 'ODT', odp: 'ODP', html: 'HTML', txt: 'TXT' };
   function sizeText(n) {
     if (n < 1024) return n + 'B';
     if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';

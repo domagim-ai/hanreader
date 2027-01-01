@@ -3,13 +3,13 @@
 // 문서는 다루지 않는다. 이 워커는 한리더 자신의 화면·코드 파일만 저장해 둔다.
 // 방식: 같은 주소의 파일은 저장해 둔 것을 먼저 보여 주고 뒤에서 새것을 받아 둔다(다음에 열 때 새 판).
 //       첫 화면(HTML)은 인터넷이 되면 늘 새것을 받는다.
-var CACHE = 'hanreader-web-v5';
+var CACHE = 'hanreader-web-v6';
 var CORE = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'limits.js', 'textzoom.js', 'detect.js', 'render-xlsx.js', 'render-dxf.js', 'dwg/bridge.js', 'dwg/dwg.js', 'render-dwg.js', 'render-pptx.js',
-  'render-docx.js', 'search.js', 'recent.js', 'render-txt.js', 'render-md.js', 'render-hwpx.js',
+  'render-docx.js', 'render-odf.js', 'render-html.js', 'hwpx-crypto.js', 'search.js', 'recent.js', 'render-txt.js', 'render-md.js', 'render-hwpx.js',
   'render-hwp.js', 'render-pdf.js', 'app.js', 'ads.js',
-  'libs/jszip.min.js', 'libs/hwp.js', 'libs/xlsx.full.min.js', 'libs/dxf-parser.js',
+  'libs/jszip.min.js', 'libs/hwp.js', 'libs/hwpx-crypto-lib.js', 'libs/xlsx.full.min.js', 'libs/dxf-parser.js',
   'libs/pdf.min.js', 'libs/pdf.worker.min.js',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'
 ];
